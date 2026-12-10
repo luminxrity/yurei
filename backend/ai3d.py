@@ -1,13 +1,12 @@
 import os
-import io
+import base64
+import uuid
 import time
 import asyncio
 import logging
 import requests
 from datetime import datetime, timezone
 from urllib.parse import urlparse
-from bson import ObjectId
-from motor.motor_asyncio import AsyncIOMotorGridFSBucket
 
 log = logging.getLogger("yurei.ai3d")
 EMERGENT_LLM_KEY = os.environ["EMERGENT_LLM_KEY"]
@@ -87,16 +86,26 @@ def download(url, limit=80 * 1024 * 1024):
 
 
 class Files:
+    """Store generated garment files in SQLite instead of MongoDB GridFS."""
+
     def __init__(self, db):
-        self.fs = AsyncIOMotorGridFSBucket(db, bucket_name="files")
+        self.collection = db.fs_files
 
     async def put(self, data: bytes, name: str, ctype: str) -> str:
-        fid = await self.fs.upload_from_stream(name, io.BytesIO(data), metadata={"type": ctype, "at": datetime.now(timezone.utc).isoformat()})
+        fid = uuid.uuid4().hex
+        await self.collection.insert_one({
+            "id": fid,
+            "name": name,
+            "data": base64.b64encode(data).decode("ascii"),
+            "metadata": {"type": ctype, "at": datetime.now(timezone.utc).isoformat()},
+        })
         return f"/api/files/{fid}"
 
     async def get(self, fid: str):
-        stream = await self.fs.open_download_stream(ObjectId(fid))
-        return await stream.read(), (stream.metadata or {}).get("type", "application/octet-stream")
+        record = await self.collection.find_one({"id": fid})
+        if not record:
+            raise FileNotFoundError(fid)
+        return base64.b64decode(record["data"]), (record.get("metadata") or {}).get("type", "application/octet-stream")
 
 
 def absolute(origin: str, path: str) -> str:

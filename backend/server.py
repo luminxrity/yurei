@@ -15,13 +15,12 @@ from typing import List, Optional, Any, Dict
 from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends, UploadFile, File
 from fastapi.responses import Response as RawResponse
 from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
+from sqlite_docstore import SQLiteDocumentStore
 from pydantic import BaseModel, Field, field_validator
 from seed_data import COLLECTIONS, LOOKS, OLD_SEED_COVERS, PRODUCTS
 import ai3d
 
-client = AsyncIOMotorClient(os.environ["MONGO_URL"])
-db = client[os.environ["DB_NAME"]]
+db = SQLiteDocumentStore(os.environ.get("SQLITE_PATH", "yurei.db"))
 stripe.api_key = os.environ["STRIPE_SECRET_KEY"]
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 JWT_ALG = "HS256"
@@ -662,4 +661,4 @@ async def startup():
 
 @app.on_event("shutdown")
 async def shutdown():
-    client.close()
+    await db.close()

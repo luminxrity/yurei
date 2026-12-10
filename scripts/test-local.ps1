@@ -69,28 +69,14 @@ if (-not (Test-Path $EnvFile)) {
 
 Write-Host "[4/7] Vérification du code Python..." -ForegroundColor Cyan
 Push-Location $Backend
-& $VenvPython -m compileall -q server.py ai3d.py seed_data.py
+& $VenvPython -m compileall -q server.py ai3d.py seed_data.py sqlite_docstore.py
 $CompileExit = $LASTEXITCODE
 Pop-Location
 if ($CompileExit -ne 0) { Fail "Une erreur de syntaxe Python a été détectée." }
 
-# Les tests d'intégration utilisent MongoDB et l'API sur le port 8001.
-# Démarrer MongoDB avant l'API et avant pytest.
-Write-Host "[5/8] Démarrage de MongoDB pour les tests..." -ForegroundColor Cyan
-if (-not (Test-Port "127.0.0.1" 27017)) {
-  if (Get-Command docker -ErrorAction SilentlyContinue) {
-    & docker start yurei-mongo *> $null
-    if ($LASTEXITCODE -ne 0) {
-      & docker run -d --name yurei-mongo -p 27017:27017 mongo:7
-      if ($LASTEXITCODE -ne 0) { Fail "MongoDB absent. Lance MongoDB localement ou installe Docker Desktop." }
-    }
-    for ($i=0; $i -lt 30 -and -not (Test-Port "127.0.0.1" 27017); $i++) { Start-Sleep -Seconds 2 }
-  }
-}
-if (-not (Test-Port "127.0.0.1" 27017)) {
-  Fail "MongoDB ne répond pas sur 127.0.0.1:27017. Installe/démarre MongoDB ou Docker Desktop, puis relance ce fichier."
-}
-
+# SQLite est embarqué dans Python : aucun serveur ni conteneur à démarrer.
+Write-Host "[5/8] Préparation de la base SQLite..." -ForegroundColor Cyan
+Write-Host "La base backend/yurei.db sera créée automatiquement au premier démarrage."
 $TestFiles = Get-ChildItem -Path $Backend -Recurse -File -Include "test_*.py","*_test.py" | Where-Object { $_.FullName -notmatch "\\.venv\\" }
 if ($TestFiles.Count -gt 0) {
   Write-Host "Démarrage temporaire de l'API de test sur http://127.0.0.1:8001..." -ForegroundColor Cyan
