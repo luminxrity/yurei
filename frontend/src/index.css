@@ -4,31 +4,31 @@
 @tailwind utilities;
 
 :root {
-  --bg: #f4f2ed;
-  --bg-2: #ebe8e1;
+  --bg: #e8e3da;
+  --bg-2: #dcd6cc;
   --ink: #20201e;
-  --ink-2: #706f6b;
-  --line: rgba(32, 32, 30, 0.14);
+  --ink-2: #625e58;
+  --line: rgba(32, 29, 25, 0.18);
   --ease: cubic-bezier(0.2, 0, 0, 1);
 
-  --background: 40 20% 95%;
+  --background: 36 20% 88%;
   --foreground: 0 0% 12%;
-  --card: 40 20% 95%;
+  --card: 36 20% 88%;
   --card-foreground: 0 0% 12%;
-  --popover: 40 20% 95%;
+  --popover: 36 20% 88%;
   --popover-foreground: 0 0% 12%;
   --primary: 0 0% 12%;
-  --primary-foreground: 40 20% 95%;
-  --secondary: 40 14% 91%;
+  --primary-foreground: 36 20% 88%;
+  --secondary: 36 16% 83%;
   --secondary-foreground: 0 0% 12%;
-  --muted: 40 14% 91%;
+  --muted: 36 16% 83%;
   --muted-foreground: 0 1% 44%;
-  --accent: 40 14% 91%;
+  --accent: 36 16% 83%;
   --accent-foreground: 0 0% 12%;
   --destructive: 0 0% 12%;
   --destructive-foreground: 40 20% 95%;
-  --border: 40 8% 86%;
-  --input: 40 8% 86%;
+  --border: 34 10% 78%;
+  --input: 34 10% 78%;
   --ring: 0 0% 12%;
   --radius: 0.2rem;
 }
@@ -77,7 +77,7 @@ a, button, input, select, textarea { transition: color 0.18s ease, background-co
   font-family: "Inter", sans-serif; font-size: 13px; font-weight: 500;
 }
 .link-u:hover { opacity: 0.6; }
-.nav-link { font-family: "Inter", sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+.nav-link { font-family: "Inter", sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.01em; text-transform: none; color: var(--ink); white-space: nowrap; }
 .nav-link:hover { opacity: 0.6; }
 
 .chip {
@@ -103,7 +103,7 @@ select.field option { background: var(--bg); color: var(--ink); }
 .stage-bg { background: var(--bg-2); }
 .ease-slow { transition: opacity 0.25s ease, transform 0.25s ease; }
 .nav-solid { background: var(--bg); border-bottom: 1px solid var(--line); }
-.nav-clear { background: rgba(244, 242, 237, 0.78); border-bottom: 1px solid rgba(32, 32, 30, 0.08); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.nav-clear { background: rgba(232, 227, 218, 0.97); border-bottom: 1px solid rgba(32, 29, 25, 0.16); }
 
 [data-sonner-toaster] [data-sonner-toast] {
   background: var(--bg) !important; color: var(--ink) !important; border: 1px solid var(--line) !important;
