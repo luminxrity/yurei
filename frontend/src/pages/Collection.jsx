@@ -1,40 +1,11 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { toast } from "sonner";
-import LookStage from "../components/LookStage";
-import { useLook } from "../lib/useLook";
-import { shareLook } from "../lib/share";
 import { Lines, Reveal } from "../components/Motion";
 import ProductCard from "../components/ProductCard";
 import { useApp } from "../lib/store";
-import { outfitFrom, SLOT, SLOT_LABEL, STATUS_LABEL, eur, pickColorway, mediaUrl } from "../lib/api";
+import { SLOT, SLOT_LABEL, STATUS_LABEL, eur, pickColorway, mediaUrl } from "../lib/api";
 
-const STEPS = { start: "Préparation", photo: "Photo de l'avatar", model: "Modèle 3D réaliste", rig: "Animation du défilé" };
-const CTRL = "chip bg-bone";
-
-function AvatarPanel({ own, def, ownReady, user, generate, err }) {
-  return (
-    <div className="absolute right-5 top-14 w-[260px] max-w-[calc(100%-2.5rem)] border border-line bg-bone p-4" data-testid="realistic-avatar-panel">
-      <div className="label text-ink-2">{ownReady ? "Votre avatar" : def ? "Mannequin YUREI" : "Avatar réaliste"}</div>
-      {ownReady && <p className="mt-2 text-sm text-ink">Votre avatar défile avec ce look.</p>}
-      {own?.status === "running" && (
-        <p className="mt-2 text-sm text-ink" data-testid="realistic-avatar-progress">{STEPS[own.step] || "En cours"}… (2 à 4 min)</p>
-      )}
-      {(!own || ["none", "error", "preview"].includes(own.status)) && (
-        user ? (
-          <>
-            <p className="mt-2 text-sm text-ink">{own?.status === "error" ? "La création a échoué, réessayez." : "Faites défiler ce look sur votre propre avatar réaliste."}</p>
-            <button className="btn-primary mt-4 w-full !py-3" onClick={generate} data-testid="realistic-avatar-generate">Créer mon avatar réaliste</button>
-          </>
-        ) : (
-          <p className="mt-2 text-sm text-ink"><Link to="/connexion" className="underline underline-offset-4">Connectez-vous</Link> pour faire défiler ce look sur votre avatar.</p>
-        )
-      )}
-      {err && <p className="mt-2 text-xs text-ink" data-testid="realistic-avatar-error">{err}</p>}
-    </div>
-  );
-}
 
 export default function Collection() {
   const { slug } = useParams();
@@ -47,21 +18,8 @@ export default function Collection() {
     return [...m.entries()];
   }, [items]);
   const [color, setColor] = useState(null);
-  const [replay, setReplay] = useState(0);
   const ck = color || colorKeys[0]?.[0];
-  const outfit = outfitFrom(items, ck);
   const locked = col?.status === "early_access" && !catalog.can_early;
-  const { user } = useApp();
-  const stageRef = useRef(null);
-  const { own, def, shown, generate, err } = useLook(col ? slug : null, ck, user);
-  const ownReady = own?.status === "ready";
-  const share = async () => {
-    try {
-      const r = await shareLook(stageRef.current, { title: col.name, code: col.code, pieces: Object.values(outfit).map((o) => o.product.name), pseudo: ownReady ? user?.pseudo : null });
-      if (r === "downloaded") toast.success("Image du look téléchargée");
-    } catch (e) { if (e?.name !== "AbortError") toast.error("Partage impossible"); }
-  };
-
   if (!col) {
     return <div className="mx-auto max-w-[1320px] px-5 py-32 text-ink-2 sm:px-10" data-testid="collection-loading">{catalog.collections.length ? "Collection introuvable." : "Chargement…"}</div>;
   }
@@ -81,24 +39,12 @@ export default function Collection() {
       </section>
 
       <section className="mx-auto grid max-w-[1320px] gap-10 px-5 py-16 sm:px-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16 lg:py-20">
-        <div ref={stageRef} className="stage-bg relative h-[560px] min-w-0 overflow-hidden sm:h-[680px]">
-          <LookStage className="absolute inset-0" look={shown} playKey={`${shown?.key}-${replay}`} fallbackImg={col.cover} testid="collection-avatar-3d"
-            note={shown ? null : "Mannequin réaliste YUREI en préparation"} />
-          <div className="pointer-events-none absolute inset-x-5 top-5">
-            <span className="label bg-bone px-2 py-1 text-ink">{shown?.status === "ready" ? "Glissez pour pivoter" : "Défilé 3D réaliste"}</span>
-          </div>
-          <AvatarPanel own={own} def={def} ownReady={ownReady} user={user} generate={generate} err={err} />
-          <div className="absolute inset-x-5 bottom-5 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-2">
-              {colorKeys.length > 1 && colorKeys.map(([k, l]) => (
-                <button key={k} className={CTRL} data-on={ck === k} onClick={() => { setColor(k); setReplay((r) => r + 1); }} data-testid={`collection-color-${k}`}>Look {l}</button>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <button className={CTRL} onClick={share} data-testid="collection-share-btn">Partager</button>
-              <button className={CTRL} onClick={() => setReplay((r) => r + 1)} data-testid="collection-replay-btn">Rejouer</button>
-            </div>
-          </div>
+        <div className="stage-bg relative h-[560px] min-w-0 overflow-hidden rounded-md sm:h-[680px]">
+          <img src={mediaUrl(col.cover)} alt={"Campagne " + col.name + " — YUREI"} className="h-full w-full object-cover" />
+          <div className="absolute inset-x-5 top-5"><span className="label bg-bone px-2 py-1 text-ink">{col.code} · LOOKBOOK</span></div>
+          {colorKeys.length > 1 && <div className="absolute inset-x-5 bottom-5 flex flex-wrap gap-2">
+            {colorKeys.map(([k, l]) => <button key={k} className="chip bg-bone" data-on={ck === k} onClick={() => setColor(k)} data-testid={"collection-color-" + k}>{l}</button>)}
+          </div>}
         </div>
 
         <div className="min-w-0" data-testid="collection-pieces-list">
