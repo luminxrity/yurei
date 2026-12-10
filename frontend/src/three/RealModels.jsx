@@ -1,8 +1,6 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
-import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { mediaUrl } from "../lib/api";
 
 const fit = (obj, height) => {
@@ -13,13 +11,6 @@ const fit = (obj, height) => {
   const b2 = new THREE.Box3().setFromObject(obj);
   const c = b2.getCenter(new THREE.Vector3());
   obj.position.set(-c.x, -b2.min.y, -c.z);
-};
-
-const inPlace = (clip) => {
-  if (!clip) return null;
-  const c = clip.clone();
-  c.tracks = c.tracks.filter((t) => !(t.name.endsWith(".position") && /hips/i.test(t.name)));
-  return c;
 };
 
 const matte = (obj) => {
