@@ -4,7 +4,6 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { View } from "@react-three/drei";
 import * as THREE from "three";
-import Lenis from "lenis";
 import { Toaster } from "./components/ui/sonner";
 import { AppProvider } from "./lib/store";
 import { Nav, Footer } from "./components/Layout";
@@ -19,19 +18,17 @@ import PaymentResult from "./pages/PaymentResult";
 
 const Admin = lazy(() => import("./pages/Admin"));
 
-let lenis = null;
-
 function ScrollManager() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     if (hash) {
       const t = setTimeout(() => {
         const el = document.querySelector(hash);
-        if (el) lenis ? lenis.scrollTo(el, { offset: -80 }) : el.scrollIntoView();
+        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: "auto" });
       }, 120);
       return () => clearTimeout(t);
     }
-    lenis ? lenis.scrollTo(0, { immediate: true }) : window.scrollTo(0, 0);
+    window.scrollTo(0, 0);
     return undefined;
   }, [pathname, hash]);
   return null;
@@ -67,14 +64,6 @@ function GlobalCanvas() {
 }
 
 export default function App() {
-  useEffect(() => {
-    lenis = new Lenis({ duration: 1.15, smoothWheel: true });
-    let raf;
-    const loop = (t) => { lenis.raf(t); raf = requestAnimationFrame(loop); };
-    raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); lenis.destroy(); lenis = null; };
-  }, []);
-
   return (
     <AppProvider>
       <BrowserRouter>
