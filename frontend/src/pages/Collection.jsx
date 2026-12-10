@@ -51,15 +51,14 @@ export default function Collection() {
           <div className="label mb-6 text-ink-2">{items.length} pièces · cliquez pour les détails</div>
           {items.map((p, i) => {
             const s = SLOT[p.kind];
-            const worn = outfit[s]?.product?.slug === p.slug;
             const cw = pickColorway(p, ck);
             return (
               <motion.div key={p.slug} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 + i * 0.07, duration: 1 }}
-                className={`border-t py-4 ${worn ? "border-ink" : "border-line"}`}>
+                className="border-t border-line py-4">
                 <Link to={`/produit/${p.slug}?c=${cw?.key}`} className="group flex min-w-0 items-center gap-5" data-testid={`collection-piece-${p.slug}`}>
                   <div className="h-20 w-16 shrink-0 overflow-hidden bg-stone">{cw?.images?.front && <img src={mediaUrl(cw.images.front)} alt={p.name} className="ease-slow h-full w-full object-contain group-hover:scale-[1.03]" />}</div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-[11px] text-ink-2">{SLOT_LABEL[s]} · {cw?.label}{worn ? " · dans le look" : ""}</div>
+                    <div className="text-[11px] text-ink-2">{SLOT_LABEL[s]} · {cw?.label}</div>
                     <div className="mt-1 truncate font-display text-xl">{p.name}</div>
                     <div className="mt-1 text-[13px] text-ink">{eur(p.price)}</div>
                   </div>
