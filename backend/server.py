@@ -84,7 +84,7 @@ def norm_card(c) -> dict:
 
 
 def public_user(u: dict) -> dict:
-    u = {k: v for k, v in u.items() if k not in ("_id", "password_hash")}
+    u = {k: v for k, v in u.items() if k not in ("_id", "password_hash", "avatar")}
     t = tier_for(u.get("points", 0))
     nxt = next((x for x in TIERS if x["min"] > u.get("points", 0)), None)
     u["tier"] = t
