@@ -3,13 +3,13 @@ import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../lib/store";
 
 const LINKS = [
-  ["/shop", "Collections", "nav-collections"],
+  ["/shop", "Les pièces", "nav-collections"],
   ["/#club", "Le Club", "nav-club"],
   ["/#faq", "FAQ", "nav-faq"],
 ];
 
 export const BrandMark = ({ className = "" }) => (
-  <img src="/assets/brand/logo-yurei-anthracite.png" alt="YUREI" className={`h-8 w-auto sm:h-9 ${className}`} />
+  <img src="/assets/brand/logo-yurei-anthracite.png" alt="YUREI" className={`h-9 w-auto sm:h-10 ${className}`} />
 );
 
 function useScrolled(px = 40) {
@@ -46,8 +46,8 @@ export function Nav() {
   const clear = loc.pathname === "/" && !scrolled && !open;
   return (
     <header className={`fixed inset-x-0 top-0 z-50 ${clear ? "nav-clear" : "nav-solid"}`} data-testid="site-nav">
-      <div className="mx-auto grid h-20 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 sm:px-10">
-        <nav className="hidden items-center gap-9 md:flex">
+      <div className="mx-auto grid h-[76px] max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 sm:px-10">
+        <nav className="hidden items-center gap-10 md:flex">
           {LINKS.map(([to, l, id]) => <Link key={id} to={to} className="nav-link" data-testid={id}>{l}</Link>)}
         </nav>
         <button className="nav-link justify-self-start md:hidden" onClick={() => setOpen(!open)} data-testid="nav-menu-toggle">{open ? "Fermer" : "Menu"}</button>
@@ -69,7 +69,7 @@ export function Footer() {
   return (
     <footer className="border-t border-line px-5 py-14 sm:px-10" data-testid="site-footer">
       <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-6 text-xs text-ink-2 sm:flex-row sm:items-center">
-        <span>© {new Date().getFullYear()} YUREI — Des pièces sombres, coupées avec soin.</span>
+        <span>© {new Date().getFullYear()} YUREI — Le vêtement, dans sa forme essentielle.</span>
         <div className="flex gap-8">
           <Link to="/shop" className="label text-ink-2 hover:text-ink" data-testid="footer-collections">Collections</Link>
           <Link to="/profil" className="label text-ink-2 hover:text-ink" data-testid="footer-profil">Profil</Link>
