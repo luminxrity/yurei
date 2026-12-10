@@ -82,7 +82,7 @@ if ($TestFiles.Count -gt 0) {
   Write-Host "Démarrage temporaire de l'API de test sur http://127.0.0.1:8001..." -ForegroundColor Cyan
   if (-not (Test-Port "127.0.0.1" 8001)) {
     $TestDb = Join-Path $Backend "yurei-test.db"
-    $TestBackendCommand = "$env:YUREI_TEST_MODE='1'; $env:SQLITE_PATH='$TestDb'; Set-Location '$Backend'; & '$VenvPython' -m uvicorn server:app --host 127.0.0.1 --port 8001"
+    $TestBackendCommand = "`$env:YUREI_TEST_MODE='1'; `$env:SQLITE_PATH='$TestDb'; Set-Location '$Backend'; & '$VenvPython' -m uvicorn server:app --host 127.0.0.1 --port 8001"
     Start-Process powershell.exe -ArgumentList @("-NoExit","-ExecutionPolicy","Bypass","-Command",$TestBackendCommand)
     $ApiReady = $false
     for ($i=0; $i -lt 30; $i++) {
@@ -95,7 +95,7 @@ if ($TestFiles.Count -gt 0) {
     }
     if (-not $ApiReady) { Fail "L'API de test ne démarre pas sur le port 8001. Consulte la fenêtre backend ouverte." }
   } else {
-    Write-Host "Un service répond déjà sur le port 8001 : il sera utilisé par les tests." -ForegroundColor Yellow
+    Fail "Le port 8001 est déjà utilisé. Ferme l'ancienne fenêtre backend de test puis relance ce script."
   }
   Write-Host "[6/8] Exécution des tests backend..." -ForegroundColor Cyan
   Push-Location $Backend
