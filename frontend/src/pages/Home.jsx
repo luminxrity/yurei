@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../components/ui/accordion";
 import { Lines, Reveal, Eyebrow } from "../components/Motion";
-import Card3D, { CARD_COLORS } from "../components/Card3D";
+import Card3D from "../components/Card3D";
 import ProductCard from "../components/ProductCard";
 import { useApp } from "../lib/store";
 
