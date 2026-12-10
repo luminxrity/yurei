@@ -342,16 +342,25 @@ async def checkout(body: CheckoutIn, u: dict = Depends(current_user)):
     base = dict(line_items=lines, mode="payment",
                 success_url=f"{body.origin_url}/payment/success?session_id={{CHECKOUT_SESSION_ID}}",
                 cancel_url=f"{body.origin_url}/payment/cancel", metadata={"user_id": u["id"]})
-    try:
-        session = stripe.checkout.Session.create(**base, automatic_tax={"enabled": True}, billing_address_collection="required")
-    except stripe.error.StripeError as e:
-        log.warning("automatic tax unavailable, fallback: %s", e)
-        session = stripe.checkout.Session.create(**base)
+    # En mode de test local, ne contacte jamais l'API Stripe et ne crée aucun vrai paiement.
+    # L'URL simulée permet de tester le flux checkout sans clé Stripe ni accès réseau.
+    if os.environ.get("YUREI_TEST_MODE") == "1":
+        session_id = f"cs_test_local_{uuid.uuid4().hex}"
+        checkout_url = f"https://checkout.stripe.com/c/pay/{session_id}"
+    else:
+        try:
+            session = stripe.checkout.Session.create(**base, automatic_tax={"enabled": True}, billing_address_collection="required")
+        except stripe.error.StripeError as e:
+            log.warning("automatic tax unavailable, fallback: %s", e)
+            session = stripe.checkout.Session.create(**base)
+        session_id = session.id
+        checkout_url = session.url
+
     await db.payment_transactions.insert_one({
-        "session_id": session.id, "user_id": u["id"], "items": items, "amount": round(total, 2), "currency": "eur",
+        "session_id": session_id, "user_id": u["id"], "items": items, "amount": round(total, 2), "currency": "eur",
         "discount": tier["discount"], "status": "initiated", "payment_status": "pending", "rewarded": False,
         "created_at": now().isoformat(), "updated_at": now().isoformat()})
-    return {"checkout_url": session.url, "session_id": session.id}
+    return {"checkout_url": checkout_url, "session_id": session_id}
 
 
 async def mark_paid(session_id: str, extra: dict):
