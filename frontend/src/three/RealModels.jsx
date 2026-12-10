@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useMemo } from "react";
 import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
 import { mediaUrl } from "../lib/api";
@@ -40,58 +40,3 @@ export function GarmentGLB({ url, slot }) {
   return <group position={[0, y, 0]}><primitive object={obj} /></group>;
 }
 
-const TURNS = [0, 0.7, Math.PI, -0.7, 0];
-
-export function RunwayAvatar({ anim, walk, playKey, walkIn = true }) {
-  const a = useGLTF(mediaUrl(anim));
-  const w = useGLTF(mediaUrl(walk || anim));
-  const root = useRef();
-  const model = useMemo(() => {
-    const m = cloneSkinned(a.scene);
-    fit(m, 1.74);
-    matte(m);
-    return m;
-  }, [a.scene]);
-  const mixer = useMemo(() => new THREE.AnimationMixer(model), [model]);
-  const clip = useMemo(() => inPlace(a.animations?.[0] || w.animations?.[0]), [a.animations, w.animations]);
-  const t0 = useRef(-1);
-  const walking = useRef(null);
-
-  useEffect(() => {
-    t0.current = -1;
-    mixer.stopAllAction();
-    if (clip && walkIn) {
-      walking.current = mixer.clipAction(clip);
-      walking.current.reset().setLoop(THREE.LoopRepeat).play();
-    }
-    return () => { mixer.stopAllAction(); };
-  }, [playKey, clip, mixer, walkIn]);
-
-  useFrame(({ clock }, dt) => {
-    if (!root.current) return;
-    if (t0.current < 0) t0.current = clock.elapsedTime;
-    const t = clock.elapsedTime - t0.current;
-    mixer.update(Math.min(dt, 0.05));
-    const WALK = walkIn ? 5 : 0;
-    if (!walkIn) { root.current.position.z = 0; return; }
-    if (t < WALK) {
-      root.current.position.z = -2.6 + (t / WALK) * 2.6;
-      root.current.rotation.y = 0;
-    } else {
-      root.current.position.z = 0;
-      if (walking.current && walking.current.isRunning() && walking.current.getEffectiveWeight() > 0.99 && !walking.current._fading) {
-        walking.current.fadeOut(0.6);
-        walking.current._fading = true;
-      }
-      const k = (t - WALK) / 2.4;
-      const i = Math.min(Math.floor(k), TURNS.length - 1);
-      const f = Math.min(k - i, 1);
-      const from = TURNS[i];
-      const to = TURNS[Math.min(i + 1, TURNS.length - 1)];
-      const e = f < 0.35 ? 0 : (f - 0.35) / 0.65;
-      root.current.rotation.y = from + (to - from) * (e * e * (3 - 2 * e));
-    }
-  });
-
-  return <group ref={root}><primitive object={model} /></group>;
-}
