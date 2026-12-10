@@ -1,16 +1,14 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Lines, Reveal } from "../components/Motion";
-import LookStage from "../components/LookStage";
-import { useLook } from "../lib/useLook";
 import { useApp } from "../lib/store";
 import { STATUS_LABEL, mediaUrl, eur } from "../lib/api";
 
-function CollectionRow({ c, products, user }) {
+function CollectionRow({ c, products }) {
   const items = products.filter((p) => p.collection === c.slug);
   const minPrice = items.length ? Math.min(...items.map((p) => p.price)) : 0;
-  const ck = items[0]?.colorways?.[0]?.key;
-  const { shown } = useLook(c.slug, ck, user);
+  const cover = items[0]?.colorways?.[0]?.images?.front;
+
   return (
     <Reveal>
       <Link to={`/collection/${c.slug}`} className="group grid gap-8 border-t border-line py-14 lg:grid-cols-[1.1fr_0.9fr_0.8fr] lg:gap-10 lg:py-20" data-testid={`collection-row-${c.slug}`}>
@@ -28,9 +26,18 @@ function CollectionRow({ c, products, user }) {
         <div className="relative h-80 overflow-hidden bg-stone lg:h-auto">
           {c.cover && <img src={mediaUrl(c.cover)} alt={c.name} className="ease-slow absolute inset-0 h-full w-full object-cover group-hover:scale-[1.03]" />}
         </div>
-        <div className="stage-bg relative h-96 lg:h-[480px]">
-          {items.length > 0 && (
-            <LookStage className="absolute inset-0" look={shown?.status === "ready" ? shown : null} walkIn={false} playKey={shown?.key} interactive fallbackImg={items[0].colorways?.[0]?.images?.front} />
+        <div className="stage-bg relative h-96 lg:h-[480px] overflow-hidden">
+          {cover ? (
+            <img
+              src={mediaUrl(cover)}
+              alt={items[0]?.name || c.name}
+              loading="lazy"
+              className="ease-slow absolute inset-0 h-full w-full object-contain p-[8%] group-hover:scale-[1.03]"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center text-[11px] tracking-[0.2em] text-ink-2">
+              YUREI · {c.code}
+            </div>
           )}
           {c.status === "early_access" && <span className="pointer-events-none absolute bottom-4 left-4 bg-bone px-2 py-1 text-[11px] text-ink">Spectre & Légende</span>}
         </div>
@@ -40,7 +47,7 @@ function CollectionRow({ c, products, user }) {
 }
 
 export default function Shop() {
-  const { catalog, user } = useApp();
+  const { catalog } = useApp();
   const cols = catalog.collections.filter((c) => c.status !== "hidden");
   return (
     <div className="mx-auto max-w-[1320px] px-5 pb-[100px] pt-[100px] sm:px-10 lg:pb-[140px] lg:pt-[120px]" data-testid="shop-page">
@@ -49,7 +56,7 @@ export default function Shop() {
       </h1>
       <p className="mt-8 text-[11px] text-ink-2">{cols.length} collections · {catalog.products.length} pièces · Prix provisoires</p>
       <div className="mt-20 border-b border-line">
-        {cols.map((c) => <CollectionRow key={c.slug} c={c} products={catalog.products} user={user} />)}
+        {cols.map((c) => <CollectionRow key={c.slug} c={c} products={catalog.products} />)}
         {cols.length === 0 && <div className="border-t border-line py-14 text-ink-2" data-testid="shop-empty">Les collections arrivent.</div>}
       </div>
     </div>
