@@ -102,8 +102,12 @@ a, button, input, select, textarea { transition: color 0.18s ease, background-co
 select.field option { background: var(--bg); color: var(--ink); }
 .stage-bg { background: var(--bg-2); }
 .ease-slow { transition: opacity 0.25s ease, transform 0.25s ease; }
-.nav-solid { background: var(--bg); border-bottom: 1px solid var(--line); }
-.nav-clear { background: rgba(232, 227, 218, 0.97); border-bottom: 1px solid rgba(32, 29, 25, 0.16); }
+.nav-solid { background: var(--bg); }
+.nav-clear { background: rgba(232, 227, 218, 0.97); }
+.nav-transparent { background: transparent; border-color: transparent; }
+
+/* Retire les séparateurs horizontaux trop présents dans l'interface. */
+hr, [class~="border-t"], [class~="border-b"], .tab { border-top: 0 !important; border-bottom: 0 !important; }
 
 [data-sonner-toaster] [data-sonner-toast] {
   background: var(--bg) !important; color: var(--ink) !important; border: 1px solid var(--line) !important;
