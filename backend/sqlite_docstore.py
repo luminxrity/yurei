@@ -273,6 +273,12 @@ class SQLiteCollection:
         return None
 
     async def replace_one(self, query, replacement, upsert=False, **kwargs):
+        with self.store.lock:
+            current = next((d for d in self._all() if _matches(d, query)), None)
+        if current:
+            item = deepcopy(replacement)
+            item["_id"] = current["_id"]
+            return await self.update_one(query, item, upsert=False)
         return await self.update_one(query, replacement, upsert=upsert)
 
     async def delete_one(self, query):
