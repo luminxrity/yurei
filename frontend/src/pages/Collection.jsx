@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
 import { Lines, Reveal } from "../components/Motion";
 import ProductCard from "../components/ProductCard";
 import { useApp } from "../lib/store";
@@ -49,12 +48,11 @@ export default function Collection() {
 
         <div className="min-w-0" data-testid="collection-pieces-list">
           <div className="label mb-6 text-ink-2">{items.length} pièces · cliquez pour les détails</div>
-          {items.map((p, i) => {
+          {items.map((p) => {
             const s = SLOT[p.kind];
             const cw = pickColorway(p, ck);
             return (
-              <motion.div key={p.slug} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 + i * 0.07, duration: 1 }}
-                className="border-t border-line py-4">
+              <div key={p.slug} className="border-t border-line py-4">
                 <Link to={`/produit/${p.slug}?c=${cw?.key}`} className="group flex min-w-0 items-center gap-5" data-testid={`collection-piece-${p.slug}`}>
                   <div className="h-20 w-16 shrink-0 overflow-hidden bg-stone">{cw?.images?.front && <img src={mediaUrl(cw.images.front)} alt={p.name} className="ease-slow h-full w-full object-contain group-hover:scale-[1.03]" />}</div>
                   <div className="min-w-0 flex-1">
@@ -63,7 +61,7 @@ export default function Collection() {
                     <div className="mt-1 text-[13px] text-ink">{eur(p.price)}</div>
                   </div>
                 </Link>
-              </motion.div>
+              </div>
             );
           })}
         </div>
