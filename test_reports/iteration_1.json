@@ -1,0 +1,49 @@
+{
+  "summary": "Frontend-only test of hidden /prototype-avatar (v2 MakeHuman Avatar2) + /prototype-avatar-v1 preservation + main-site smoke, headless Chromium/SwiftShader 1920x1080. All required controls exist and work; no console/page errors from the prototype. Every metric met except one: the first time a garment is set to 'Aucun' in a session, the dress switch takes about 1.1s once. Later switches take about 95ms.",
+  "metrics": {
+    "v2_ready_ms": "5037 / 4987 (two cold loads); loaded≈1361ms, built≈1361ms",
+    "v1_ready_ms": "4138",
+    "fps_swiftshader": "10.5 (garments shown), 12 (cargo hidden)",
+    "v2_dress_ms": "typical 90-125ms, first switch after ready 195-314ms; ONE outlier per session ≈1108-1159ms on the first transition that hides a garment (Aucun)",
+    "v1_dress_ms": "164, 133"
+  },
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Avatar2 dress switch (first 'Aucun')", "issue": "The first time Pull or Cargo is set to 'Aucun' in a session, one frame takes about 1.1s (long-frame hook caught a 1104ms frame). This happens once per session and goes over the 500ms target. Reproduced in 3 sessions: twice with cargo-aucun, once with pull-aucun after cargo-aucun had already been fine that session. After that, every Aucun/Noir/Blanc switch takes about 95ms. This looks like a one-time GPU/shader warm-up. Likely cause: a lazy WebGL program compile or texture upload the first time the body skin shows where a garment was. Not confirmed.", "selector": "[data-testid=proto-pull-aucun], [data-testid=proto-cargo-aucun]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/prototype-avatar Homme with Cargo Blanc", "issues": ["White cargo shows dark black blotches/patches on the thighs and hems, probably from the product photo's pocket and shadow details. Visual quality is for the user to judge; noted for information."]}
+    ]
+  },
+  "passed": [
+    "/prototype-avatar loads with no login. prototype-avatar-page, proto-stage-canvas (1 canvas) and proto-controls are present; label 'Prototype v2'; __protoMetrics.ready gets set (~5s).",
+    "All test ids exist and are clickable: pull/cargo {aucun,noir,blanc}, gender f/m, 6 skins, 6 Femme hairs (long01,bob01,bob02,ponytail01,braid01,short04), 6 Homme hairs (rase,short02,short04,afro01,bob02,ponytail01), 5 hair colours, 4 faces, 5 eye colours, 3 heights, 3 builds, 4 beards, runway button. Final opts matched the last clicks.",
+    "Hair: for each Femme and Homme key, only the selected hair's meshes are visible in __protoAvatar.g[gender].hairs; 'rase' hides all of them.",
+    "Homme: cold switch right after ready shows proto-loading, then the male body loads (cur.key='m'), default hair is short02 and the beard row appears. Beard uniforms: aucune [0,0], courte [0.38,0], pleine [0.66,0], bouc [0.7,1]. Back to Femme: cur.key='f', the beard row is hidden, hair goes back to ponytail01.",
+    "Clicking other controls while Homme is loading kept the final state consistent (gender m + skin ebene + pull blanc).",
+    "Fast Homme/Femme/Homme toggling ends in a consistent state.",
+    "Dragging on the canvas changes yaw (0 → 1.8).",
+    "Défilé runway: run is active with z≈-3.72, then run becomes null and z goes back to 0.",
+    "/prototype-avatar-v1: label 'Prototype v1', Avatar class (v1), ready at 4.1s, v1 hair sets, dressing, Homme + beard, hair, runway all work, no errors. It only requests /assets/avatar/*.",
+    "No links to /prototype* on the home page, in the header/footer or on /shop.",
+    "Network: avatar assets only from same-origin /assets/avatar2/* (v2) or /assets/avatar/* (v1). No AI/3D service calls. The only external requests are platform scripts (emergent/posthog, cloudflare insights) and Google Fonts. The prototype makes no backend /api calls; the site shell still calls /api/auth/me and /api/catalog.",
+    "Main site smoke: / hero 'Édition Essential' and /shop 'Les collections.' render fine."
+  ],
+  "test_report_links": [],
+  "action_items": [
+    "Optional: warm up the first garment-hide transition, e.g. renderer.compile/compileAsync, or render one off-screen frame per state while prefetching, so the first 'Aucun' switch stays under 500ms instead of the one-time ≈1.1s spike."
+  ],
+  "critical_code_review_comments": [
+    "PrototypeAvatar.set(): after `await avatar.prepare()`, it applies `next`, which was built from the stale `o` closure. A quick follow-up click during loading could be overwritten when the await resolves. It did not reproduce in my test, but a functional setO/ref for the latest options would be safer.",
+    "window.__protoMetrics is global and never reset when moving between v2 and v1 client-side, so `ready` and `dress` carry over (debug-only).",
+    "Console noise is not from the prototype: 401 on /api/auth/me for anonymous users (expected), a React warning 'fetchpriority' → should be `fetchPriority` on the home hero img, and a preload of hero-pierre.webp that goes unused on non-home routes."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "~97% (all functional checks pass; one timing outlier on first Aucun)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Debug hooks: __protoAvatar (g.f/g.m with hairs, garments, cur, opts, yaw, run), __protoMetrics (ready, dress[]). Male body is prefetched about 1.2s after ready, so to see proto-loading, click Homme straight after ready. The first-Aucun spike can be measured with a rAF long-frame hook. Screenshots are in /app/test_reports/proto2/t_*.jpeg."
+}

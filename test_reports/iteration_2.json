@@ -1,0 +1,50 @@
+{
+  "summary": "Frontend-only test of the hidden /prototype-avatar route (POC v3), a smoke test of /prototype-avatar-v1, and a smoke test of the main site. Run in headless Chromium with SwiftShader at 1920x1080, across 8 browser sessions. Every requested flow works and the prototype logged no console or page errors. The only target missed: clicking 'Homme' in the first ~1.5 s after ready, before the background warm-up has finished, gives a longest frame gap of 414-460 ms (target < 300 ms). Clicking after the warm-up gives 125-176 ms.",
+  "metrics": {
+    "v3_ready_ms": "3360, 3103, 3188, 3077, 3076, 3016, 2978 (7 cold loads); loaded ~1340 ms",
+    "v1_ready_ms": "4204",
+    "v3_dress_ms": "16 switches in one session: median 103 ms, max 182 ms, none over 500 ms",
+    "v1_dress_ms": "164, 107, 89, 93",
+    "homme_click_longest_rAF_gap": "click right at ready: 460 / 414 ms; 1.5 s after ready: 295 ms; 3 s after ready: 176 ms; after warmQueue empty: 125 ms",
+    "background_homme_warm_longest_gap": "305 ms (no click)"
+  },
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Avatar2 Homme switch (cold)", "issue": "If the user clicks Homme right when ready fires (before the setTimeout(1200) background prepare/warm), the longest rAF gap is 414-460 ms (2 runs), which is over the 300 ms target. The 'Chargement…' overlay shows correctly and the final state is right. Likely cause: build('m') (shell + UV projection) and the first draws of the male meshes all happen on the main thread right after the click, with no warm spread. Possible fix: start prepare('m') earlier or split build() across idle callbacks. Only seen on the CPU-only SwiftShader box.", "selector": "[data-testid=proto-gender-m]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "passed": [
+    "/prototype-avatar loads with no login. prototype-avatar-page, proto-stage-canvas, proto-controls and proto-contact-shadow are present. The label reads 'Prototype v3'. __protoMetrics.ready is set at about 3.0-3.4 s.",
+    "The CSS contact shadow follows the feet: it sits at the feet both at rest and while walking.",
+    "Lazy Blanc: the Blanc routes were delayed by 10 s and Pull and Cargo Blanc were clicked right at ready. The garments showed in plain colour (uHas [0,0,0], mesh visible, chip active) with no errors. Once blancReady was set they switched to the textured photos automatically (uHas [1,1,1] for both).",
+    "All test ids are clickable with no console errors: pull/cargo aucun/noir/blanc; 6 skins; 5 hair colours; 5 eye colours; 4 faces; 3 heights; 3 builds; 6 Femme hairs and 6 Homme hairs; 4 beards; runway.",
+    "Hair: for each key only the selected hair's meshes are visible; 'rase' shows none. The beard row is hidden on Femme. Beard uniforms: aucune [0,0], courte [0.38,0], pleine [0.66,0], bouc [0.7,1].",
+    "Homme: the default hair is short04 (chip 'Plaqué' active) and the beard row appears.",
+    "Rest pose: arms hang at 9.7° off vertical for both F and M, at idle and after the runway ends.",
+    "Runway: run starts and the walk weight reaches 1. run goes back to null, idle weight returns to 1, the root returns to (0,0,0) with rotY 0, and the arms go back to the relaxed pose. Changing the pull during an Homme runway also ends cleanly.",
+    "Drag: a 150 px drag changes yaw from 0 to 1.8.",
+    "Rapid clicks while Homme loads (m, pull blanc, cargo aucun, skin ebene, f, m, pull noir, then hair afro01, beard pleine, cargo blanc): the final opts and the 3D state match the last clicks (m/afro01/ebene/pleine/pull noir/cargo blanc), only afro visible, loading overlay gone.",
+    "/prototype-avatar-v1: label 'Prototype v1', ready at 4.2 s, all controls and the 6 v1 hairs clickable, runway runs, no errors.",
+    "No anchor on / or /shop links to a prototype route, and no other source file references the routes besides App.js.",
+    "All avatar assets load from the same origin. The only external requests are site-wide: the Emergent platform script, PostHog, the Cloudflare beacon and Google Fonts. None are made by the prototype.",
+    "Main site: / and /shop render (hero, products, collections)."
+  ],
+  "test_report_links": [],
+  "action_items": [
+    "Optional: lower the cold 'Homme' click freeze (414-460 ms when clicked right at ready). For example, start the background prepare('m') before the 1200 ms delay, or split build('m') into chunks."
+  ],
+  "critical_code_review_comments": [
+    "PrototypeAvatar.onFrame/pending: a single pending slot means two dress clicks in the same frame record only one __protoMetrics.dress entry. This only affects the metric.",
+    "Avatar2.apply sets warmPending=true before the `if (!G) throw` guard. It is harmless but out of order.",
+    "Site-wide, not prototype: React warning 'Invalid DOM property fetchpriority, did you mean fetchPriority' on the home page; /api/auth/me returns 401 for anonymous visitors, which is expected but logs console errors."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped as requested)", "frontend": "~97% (all functional checks passed; one soft perf target missed only for a click right at ready)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Debug hooks: __protoAvatar (opts, cur.key, g.m/f.hairs, garments.*.mat.userData.u.uHas, run, yaw, warmQueue, blancReady), __protoMetrics (ready, dress[]), __protoCam. To reproduce lazy Blanc, delay '**/*blanc*' with page.route. Measure freezes with a rAF gap logger. The cold Homme freeze depends on how soon after ready the user clicks."
+}
