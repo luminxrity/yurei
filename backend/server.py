@@ -16,7 +16,7 @@ from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depend
 from fastapi.responses import Response as RawResponse
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from seed_data import COLLECTIONS, LOOKS, OLD_SEED_COVERS, PRODUCTS
 import ai3d
 
@@ -52,8 +52,12 @@ def tier_for(points: int):
 
 
 # ---------- auth ----------
-def hash_pw(p): return bcrypt.hashpw(p.encode(), bcrypt.gensalt()).decode()
-def check_pw(p, h): return bcrypt.checkpw(p.encode(), h.encode())
+def hash_pw(p): return bcrypt.hashpw(p.encode("utf-8"), bcrypt.gensalt()).decode()
+def check_pw(p, h):
+    try:
+        return bcrypt.checkpw(p.encode("utf-8")[:72], h.encode())
+    except (ValueError, TypeError):
+        return False
 
 
 def make_token(uid, kind, delta):
@@ -129,6 +133,13 @@ class RegisterIn(BaseModel):
     pseudo: str = Field(min_length=2, max_length=30)
     email: str
     password: str = Field(min_length=10, max_length=72)
+
+    @field_validator("password")
+    @classmethod
+    def password_must_fit_bcrypt(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Le mot de passe ne doit pas dépasser 72 octets UTF-8.")
+        return value
 
 
 class LoginIn(BaseModel):
