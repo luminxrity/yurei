@@ -18,7 +18,6 @@ import Cart from "./pages/Cart";
 import PaymentResult from "./pages/PaymentResult";
 
 const Admin = lazy(() => import("./pages/Admin"));
-const PrototypeAvatar = lazy(() => import("./pages/PrototypeAvatar"));
 
 let lenis = null;
 
@@ -42,6 +41,7 @@ function Main({ children }) {
   const { pathname } = useLocation();
   return <main className={pathname === "/" ? "" : "pt-20"}>{children}</main>;
 }
+
 
 function ClearEachFrame() {
   useFrame(({ gl }) => {
@@ -94,8 +94,6 @@ export default function App() {
                 <Route path="/payment/success" element={<PaymentResult ok />} />
                 <Route path="/payment/cancel" element={<PaymentResult />} />
                 <Route path="/admin" element={<Admin />} />
-                <Route path="/prototype-avatar" element={<PrototypeAvatar key="v2" v2 />} />
-                <Route path="/prototype-avatar-v1" element={<PrototypeAvatar key="v1" />} />
               </Routes>
             </Suspense>
           </Main>

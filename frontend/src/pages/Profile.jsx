@@ -2,14 +2,10 @@ import React, { useEffect, useState } from "react";
 import { Navigate, useSearchParams, Link } from "react-router-dom";
 import { toast } from "sonner";
 import Card3D, { CARD_COLORS, CARD_FINISHES, normCard } from "../components/Card3D";
-import LookStage from "../components/LookStage";
 import { useApp } from "../lib/store";
 import { api, errMsg, eur, pickColorway, mediaUrl } from "../lib/api";
 
-const TABS = [["carte", "Carte"], ["avatar", "Avatar 3D"], ["tailles", "Tailles"], ["garde-robe", "Garde-robe"], ["commandes", "Commandes"]];
-const SKINS = ["#f1d3bf", "#e0b394", "#c99a7a", "#9c6b4e", "#6b4532", "#3f281d"];
-const HAIRS = [["court", "Court"], ["long", "Long"], ["queue", "Queue"], ["rase", "Rasé"]];
-const HAIR_COLORS = ["#1b1512", "#4a2f1f", "#8a5a34", "#d8b67a", "#e9e4dc", "#7a1f2b"];
+const TABS = [["carte", "Carte"], ["tailles", "Tailles"], ["garde-robe", "Garde-robe"], ["commandes", "Commandes"]];
 
 const Opt = ({ on, onClick, children, locked, testid }) => (
   <button onClick={onClick} disabled={locked} className="chip disabled:opacity-35" data-on={on} data-locked={!!locked} data-testid={testid}>
@@ -54,65 +50,6 @@ function CardTab({ user }) {
         {group("Couleur", CARD_COLORS, "color")}
         {group("Finition", CARD_FINISHES, "finish")}
         <button className="btn-primary" onClick={() => save({ card }, "Carte mise à jour")} data-testid="card-save-btn">Enregistrer ma carte</button>
-      </div>
-    </div>
-  );
-}
-
-function AvatarTab({ user }) {
-  const { refreshUser } = useApp();
-  const [av, setAv] = useState(user.avatar);
-  const [look, setLook] = useState(null);
-  const [busy, setBusy] = useState("");
-  const load = async () => {
-    try { const { data } = await api.get("/me/avatar/look"); setLook(data); } catch { /* none */ }
-  };
-  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (look?.status !== "running") return undefined;
-    const t = setTimeout(load, 6000);
-    return () => clearTimeout(t);
-  }, [look]); // eslint-disable-line react-hooks/exhaustive-deps
-  const change = (patch) => { setAv({ ...av, ...patch }); setLook(null); };
-  const run = async (path, label) => {
-    setBusy(label);
-    try {
-      const { data } = await api.post(path, { avatar: av, origin_url: window.location.origin });
-      setLook(data);
-      if (path.endsWith("validate")) { refreshUser(); toast.success("Création de votre avatar 3D lancée"); }
-    } catch (e) { toast.error(errMsg(e)); }
-    setBusy("");
-  };
-  const STEP = { start: "Préparation", photo: "Photo", model: "Modèle 3D réaliste", rig: "Animation" };
-  return (
-    <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr]">
-      <div className="stage-bg relative h-[560px] overflow-hidden sm:h-[640px]">
-        <LookStage className="absolute inset-0" look={look} walkIn={false} playKey={look?.key} fallbackImg="/assets/brand/hero-pierre.webp" imgPos="object-[78%_0%]" testid="profile-avatar-3d"
-          note={busy === "preview" ? "Création de l'aperçu photo (20 s)…" : look?.status === "running" ? `${STEP[look.step] || "En cours"}… (2 à 4 min)` : look?.status === "preview" ? "Aperçu photo — validez pour créer la 3D" : look?.status === "error" ? "Échec, réessayez" : !look?.image && look?.status !== "ready" ? "Exemple — lancez votre aperçu" : null} />
-        {look?.status === "ready" && <span className="label pointer-events-none absolute bottom-5 left-5 bg-bone px-2 py-1 text-ink">Glissez pour pivoter</span>}
-      </div>
-      <div className="space-y-7">
-        <p className="text-[15px] leading-relaxed text-ink-2">Votre avatar est photo-réaliste et porte l'Édition Essential. Choisissez vos réglages, regardez l'aperçu photo, puis validez pour créer sa version 3D. Ensuite, il défile avec chaque collection.</p>
-        <div>
-          <div className="label mb-3 text-ink-2">Morphologie</div>
-          <div className="flex gap-2">{[["femme", "Femme"], ["homme", "Homme"]].map(([k, l]) => <Opt key={k} on={av.gender === k} onClick={() => change({ gender: k })} testid={`avatar-gender-${k}`}>{l}</Opt>)}</div>
-        </div>
-        <div>
-          <div className="label mb-3 text-ink-2">Teint</div>
-          <div className="flex flex-wrap gap-3">{SKINS.map((c) => <button key={c} onClick={() => change({ skin: c })} className={`h-8 w-8 border border-line ${av.skin === c ? "outline outline-1 outline-offset-[3px] outline-ink" : ""}`} style={{ background: c }} data-testid={`avatar-skin-${c.slice(1)}`} />)}</div>
-        </div>
-        <div>
-          <div className="label mb-3 text-ink-2">Coiffure</div>
-          <div className="flex flex-wrap gap-2">{HAIRS.map(([k, l]) => <Opt key={k} on={av.hair === k} onClick={() => change({ hair: k })} testid={`avatar-hair-${k}`}>{l}</Opt>)}</div>
-        </div>
-        <div>
-          <div className="label mb-3 text-ink-2">Couleur de cheveux</div>
-          <div className="flex flex-wrap gap-3">{HAIR_COLORS.map((c) => <button key={c} onClick={() => change({ hair_color: c })} className={`h-8 w-8 border border-line ${av.hair_color === c ? "outline outline-1 outline-offset-[3px] outline-ink" : ""}`} style={{ background: c }} data-testid={`avatar-haircolor-${c.slice(1)}`} />)}</div>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <button className="btn-ghost" disabled={!!busy || look?.status === "running"} onClick={() => run("/me/avatar/preview", "preview")} data-testid="avatar-preview-btn">{busy === "preview" ? "Aperçu en cours…" : "Voir l'aperçu photo"}</button>
-          <button className="btn-primary" disabled={!!busy || !look?.image || look?.status === "running" || look?.status === "ready"} onClick={() => run("/me/avatar/validate", "validate")} data-testid="avatar-validate-btn">Valider et créer en 3D</button>
-        </div>
       </div>
     </div>
   );
@@ -190,7 +127,7 @@ export default function Profile() {
   const tab = sp.get("tab") || "carte";
   if (user === null) return <div className="min-h-screen" />;
   if (!user) return <Navigate to="/connexion" replace />;
-  const C = { carte: CardTab, avatar: AvatarTab, tailles: SizesTab, "garde-robe": WardrobeTab, commandes: OrdersTab }[tab] || CardTab;
+  const C = { carte: CardTab, tailles: SizesTab, "garde-robe": WardrobeTab, commandes: OrdersTab }[tab] || CardTab;
   return (
     <div className="mx-auto max-w-[1320px] px-5 pb-[100px] pt-[80px] sm:px-10 lg:pb-[140px] lg:pt-[100px]" data-testid="profile-page">
       <div className="flex flex-wrap items-end justify-between gap-6">

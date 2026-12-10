@@ -27,7 +27,7 @@ export default function ProductCard({ product, col, locked }) {
   const meta = [c?.code, product.colorways?.length > 1 ? `${product.colorways.length} coloris` : cw?.label, status].filter(Boolean).join(" · ");
   return (
     <Link to={`/produit/${product.slug}`} className="group block" data-testid={`product-card-${product.slug}`}>
-      <div className="relative aspect-[3/4] overflow-hidden bg-stone">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-md bg-stone">
         {front && (
           <img src={mediaUrl(front)} alt={product.name} loading="lazy"
             className={`${IMG} ${back ? "group-hover:opacity-0" : "group-hover:scale-[1.03]"}`} data-testid={`product-card-photo-${product.slug}`} />

@@ -16,7 +16,7 @@ from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depend
 from fastapi.responses import Response as RawResponse
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from seed_data import COLLECTIONS, LOOKS, OLD_SEED_COVERS, PRODUCTS
 import ai3d
 
@@ -25,6 +25,7 @@ db = client[os.environ["DB_NAME"]]
 stripe.api_key = os.environ["STRIPE_SECRET_KEY"]
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 JWT_ALG = "HS256"
+CORS_ORIGINS = [origin.strip() for origin in os.environ.get("CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if origin.strip()]
 
 app = FastAPI(openapi_url="/api/openapi.json", docs_url="/api/docs", redoc_url=None)
 api = APIRouter(prefix="/api")
@@ -51,8 +52,12 @@ def tier_for(points: int):
 
 
 # ---------- auth ----------
-def hash_pw(p): return bcrypt.hashpw(p.encode(), bcrypt.gensalt()).decode()
-def check_pw(p, h): return bcrypt.checkpw(p.encode(), h.encode())
+def hash_pw(p): return bcrypt.hashpw(p.encode("utf-8"), bcrypt.gensalt()).decode()
+def check_pw(p, h):
+    try:
+        return bcrypt.checkpw(p.encode("utf-8")[:72], h.encode())
+    except (ValueError, TypeError):
+        return False
 
 
 def make_token(uid, kind, delta):
@@ -83,7 +88,7 @@ def norm_card(c) -> dict:
 
 
 def public_user(u: dict) -> dict:
-    u = {k: v for k, v in u.items() if k not in ("_id", "password_hash")}
+    u = {k: v for k, v in u.items() if k not in ("_id", "password_hash", "avatar")}
     t = tier_for(u.get("points", 0))
     nxt = next((x for x in TIERS if x["min"] > u.get("points", 0)), None)
     u["tier"] = t
@@ -127,7 +132,14 @@ async def admin_user(u: dict = Depends(current_user)) -> dict:
 class RegisterIn(BaseModel):
     pseudo: str = Field(min_length=2, max_length=30)
     email: str
-    password: str = Field(min_length=6)
+    password: str = Field(min_length=10, max_length=72)
+
+    @field_validator("password")
+    @classmethod
+    def password_must_fit_bcrypt(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("Le mot de passe ne doit pas dépasser 72 octets UTF-8.")
+        return value
 
 
 class LoginIn(BaseModel):
@@ -144,7 +156,6 @@ def new_user_doc(email, pseudo, password, role, number):
     return {"id": str(uuid.uuid4()), "email": email, "pseudo": pseudo, "password_hash": hash_pw(password),
             "role": role, "member_number": number, "points": 0, "created_at": now().isoformat(),
             "sizes": {"top": "", "bottom": "", "chest": "", "fit": "Oversize"},
-            "avatar": {"gender": "femme", "skin": "#c99a7a", "hair": "long", "hair_color": "#1b1512"},
             "card": dict(DEFAULT_CARD),
             "wishlist": [], "wardrobe": [], "badges": []}
 
@@ -192,7 +203,6 @@ async def me(u: dict = Depends(current_user)):
 class ProfileIn(BaseModel):
     pseudo: Optional[str] = None
     sizes: Optional[Dict[str, str]] = None
-    avatar: Optional[Dict[str, str]] = None
     card: Optional[Dict[str, str]] = None
 
 
@@ -203,8 +213,6 @@ async def update_profile(body: ProfileIn, u: dict = Depends(current_user)):
         upd["pseudo"] = body.pseudo.strip()[:30]
     if body.sizes is not None:
         upd["sizes"] = {k: str(body.sizes.get(k, ""))[:20] for k in ("top", "bottom", "chest", "fit")}
-    if body.avatar is not None:
-        upd["avatar"] = {k: str(body.avatar.get(k, ""))[:20] for k in ("gender", "skin", "hair", "hair_color")}
     if body.card is not None:
         card = {}
         cur = norm_card(u.get("card"))
@@ -584,166 +592,6 @@ async def model3d_action(slug: str, body: Model3DAction, _: dict = Depends(admin
     return {"model3d": m}
 
 
-class LookIn(BaseModel):
-    collection: str
-    colorway: str
-    origin_url: str
-
-
-SLOT_OF = {"hoodie": "top", "crew": "top", "tee": "top", "jacket": "top", "cargo": "bottom", "jogger": "bottom", "beanie": "head", "cap": "head", "mitts": "hands"}
-TOP_RANK = {"jacket": 0, "hoodie": 1, "crew": 2, "tee": 3}
-DEFAULT_AVATARS = {
-    "femme": {"gender": "femme", "skin": "#c99a7a", "hair": "long", "hair_color": "#1b1512"},
-    "homme": {"gender": "homme", "skin": "#9c6b4e", "hair": "court", "hair_color": "#1b1512"},
-}
-
-
-async def look_pieces(collection: str, colorway: str):
-    prods = await db.products.find({"collection": collection}, {"_id": 0}).sort("order", 1).to_list(200)
-    prods.sort(key=lambda p: TOP_RANK.get(p["kind"], 9))
-    pieces, used = [], set()
-    for p in prods:
-        slot = SLOT_OF.get(p["kind"])
-        if not slot or slot in used:
-            continue
-        used.add(slot)
-        cw = next((c for c in p["colorways"] if c["key"] == colorway), p["colorways"][0])
-        pieces.append({"slot": slot, "slug": p["slug"], "name": p["name"], "color": cw["label"], "description": p.get("description", ""), "front": (cw.get("images") or {}).get("front")})
-    if not pieces:
-        raise HTTPException(400, "Collection sans pièce")
-    return pieces
-
-
-async def key_for(avatar, collection, colorway):
-    pieces = await look_pieces(collection, colorway)
-    return ai3d.look_key(avatar, collection, colorway, [p["slug"] for p in pieces]), pieces
-
-
-async def make_photo(avatar, pieces, origin):
-    refs = [await asyncio.to_thread(ai3d.download, ai3d.absolute(origin, p["front"]), 15 * 1024 * 1024) for p in pieces if p.get("front")]
-    img = await ai3d.look_image(avatar, pieces, refs)
-    return await files.put(img, "look.png", "image/png")
-
-
-async def look_task(key, avatar, pieces, origin, image_url=None):
-    async def step(s, **kw):
-        await db.looks.update_one({"key": key}, {"$set": {"step": s, "updated_at": now().isoformat(), **kw}})
-    try:
-        if not image_url:
-            await step("photo")
-            image_url = await make_photo(avatar, pieces, origin)
-        await step("model", image=image_url)
-        out = await asyncio.to_thread(ai3d.run_fal, ai3d.TRELLIS, {"image_url": ai3d.absolute(origin, image_url), "texture_size": 2048, "decimation_target": 100000})
-        await step("rig")
-        rig = await ai3d.rig_look(out["model_glb"]["url"], avatar.get("gender") != "homme")
-        anim = await files.put(rig["anim"], f"{key}-runway.glb", "model/gltf-binary")
-        walk = await files.put(rig["walk"], f"{key}-walk.glb", "model/gltf-binary") if rig["walk"] else None
-        await step("done", status="ready", anim=anim, walk=walk)
-    except Exception as e:
-        log.exception("look generation failed")
-        await step("error", status="error", error=str(e)[:200])
-
-
-PUBLIC_LOOK = {"_id": 0, "user_id": 0}
-
-
-@api.post("/looks/lookup")
-async def lookup_look(body: LookIn, u: Optional[dict] = Depends(optional_user)):
-    out = {"own": None, "default": None}
-    if u:
-        key, _ = await key_for(u["avatar"], body.collection, body.colorway)
-        out["own"] = await db.looks.find_one({"key": key}, PUBLIC_LOOK) or {"key": key, "status": "none"}
-    g = (u or {}).get("avatar", {}).get("gender", "femme")
-    for gender in (g, "homme" if g == "femme" else "femme"):
-        dkey, _ = await key_for(DEFAULT_AVATARS[gender], body.collection, body.colorway)
-        d = await db.looks.find_one({"key": dkey, "status": "ready"}, PUBLIC_LOOK)
-        if d:
-            out["default"] = d
-            break
-    return out
-
-
-async def start_look(key, avatar, pieces, collection, colorway, uid, origin):
-    existing = await db.looks.find_one({"key": key}, PUBLIC_LOOK)
-    if existing and existing.get("status") == "ready":
-        return existing
-    if existing and existing.get("status") == "running" and existing.get("updated_at", existing["created_at"]) > (now() - timedelta(minutes=20)).isoformat():
-        return existing
-    image = (existing or {}).get("image")
-    doc = {"key": key, "user_id": uid, "collection": collection, "colorway": colorway, "status": "running", "step": "model" if image else "start", "created_at": now().isoformat(), "updated_at": now().isoformat()}
-    await db.looks.update_one({"key": key}, {"$set": doc}, upsert=True)
-    spawn(look_task(key, avatar, pieces, origin, image))
-    doc.pop("user_id")
-    return doc
-
-
-async def check_quota(u):
-    if u.get("role") == "admin":
-        return
-    since = (now() - timedelta(days=1)).isoformat()
-    if await db.looks.count_documents({"user_id": u["id"], "status": "running"}):
-        raise HTTPException(429, "Un avatar est déjà en cours de création")
-    if await db.looks.count_documents({"user_id": u["id"], "created_at": {"$gte": since}}) >= 6:
-        raise HTTPException(429, "Limite de 6 créations par jour atteinte")
-
-
-@api.post("/looks/generate")
-async def generate_look(body: LookIn, u: dict = Depends(current_user)):
-    key, pieces = await key_for(u["avatar"], body.collection, body.colorway)
-    if not (await db.looks.find_one({"key": key, "status": "ready"})):
-        await check_quota(u)
-    return await start_look(key, u["avatar"], pieces, body.collection, body.colorway, u["id"], body.origin_url)
-
-
-AVATAR_LOOK = ("essential", "noir")
-
-
-class PreviewIn(BaseModel):
-    avatar: Dict[str, str]
-    origin_url: str
-
-
-@api.post("/me/avatar/preview")
-async def avatar_preview(body: PreviewIn, u: dict = Depends(current_user)):
-    av = {k: str(body.avatar.get(k, ""))[:20] for k in ("gender", "skin", "hair", "hair_color")}
-    key, pieces = await key_for(av, *AVATAR_LOOK)
-    existing = await db.looks.find_one({"key": key}, PUBLIC_LOOK)
-    if existing and existing.get("image"):
-        return existing
-    if u.get("role") != "admin":
-        since = (now() - timedelta(days=1)).isoformat()
-        if await db.previews.count_documents({"user_id": u["id"], "at": {"$gte": since}}) >= 12:
-            raise HTTPException(429, "Limite de 12 aperçus par jour atteinte")
-    try:
-        image = await make_photo(av, pieces, body.origin_url)
-    except ai3d.AIError as e:
-        raise HTTPException(502, str(e))
-    except Exception:
-        log.exception("preview failed")
-        raise HTTPException(502, "Aperçu indisponible pour le moment")
-    await db.previews.insert_one({"user_id": u["id"], "at": now().isoformat()})
-    doc = {"key": key, "user_id": u["id"], "collection": AVATAR_LOOK[0], "colorway": AVATAR_LOOK[1], "status": "preview", "image": image, "created_at": now().isoformat()}
-    await db.looks.update_one({"key": key}, {"$set": doc}, upsert=True)
-    doc.pop("user_id")
-    return doc
-
-
-@api.post("/me/avatar/validate")
-async def avatar_validate(body: PreviewIn, u: dict = Depends(current_user)):
-    av = {k: str(body.avatar.get(k, ""))[:20] for k in ("gender", "skin", "hair", "hair_color")}
-    await db.users.update_one({"id": u["id"]}, {"$set": {"avatar": av}})
-    key, pieces = await key_for(av, *AVATAR_LOOK)
-    if not (await db.looks.find_one({"key": key, "status": "ready"})):
-        await check_quota(u)
-    return await start_look(key, av, pieces, *AVATAR_LOOK, u["id"], body.origin_url)
-
-
-@api.get("/me/avatar/look")
-async def my_avatar_look(u: dict = Depends(current_user)):
-    key, _ = await key_for(u["avatar"], *AVATAR_LOOK)
-    return await db.looks.find_one({"key": key}, PUBLIC_LOOK) or {"key": key, "status": "none"}
-
-
 class BatchIn(BaseModel):
     origin_url: str
 
@@ -761,20 +609,7 @@ async def batch_task(origin, uid):
     jobs = [garment(p, cw) for p in prods for cw in p["colorways"]
             if (cw.get("images") or {}).get("front") and (cw.get("model3d") or {}).get("status") not in ("draft", "published", "generating")]
     await asyncio.gather(*jobs, return_exceptions=True)
-    for c in await db.collections.find({"status": {"$ne": "hidden"}}, {"_id": 0}).to_list(100):
-        keys = []
-        for p in prods:
-            if p["collection"] == c["slug"]:
-                keys += [cw["key"] for cw in p["colorways"] if cw["key"] not in keys]
-        for ck in keys[:2]:
-            for av in DEFAULT_AVATARS.values():
-                try:
-                    key, pieces = await key_for(av, c["slug"], ck)
-                    await start_look(key, av, pieces, c["slug"], ck, uid, origin)
-                    while (await db.looks.find_one({"key": key}) or {}).get("status") == "running":
-                        await asyncio.sleep(10)
-                except Exception:
-                    log.exception("default look failed")
+
 
 
 @api.post("/admin/generate-all")
@@ -791,19 +626,20 @@ async def generation_status(_: dict = Depends(admin_user)):
         for cw in p["colorways"]:
             s = (cw.get("model3d") or {}).get("status", "none")
             g[s] = g.get(s, 0) + 1
-    looks = {}
-    async for lk in db.looks.find({}, {"status": 1, "error": 1}):
-        looks[lk.get("status")] = looks.get(lk.get("status"), 0) + 1
-    last_err = await db.looks.find_one({"status": "error"}, {"_id": 0, "error": 1}, sort=[("updated_at", -1)])
-    return {"garments": g, "looks": looks, "last_error": (last_err or {}).get("error")}
+    return {"garments": g}
 
 
 app.include_router(api)
-app.add_middleware(CORSMiddleware, allow_origin_regex=".*", allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials=True, allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], allow_headers=["Authorization", "Content-Type", "Stripe-Signature"])
 
 
 @app.on_event("startup")
 async def startup():
+    jwt_secret = os.environ.get("JWT_SECRET", "")
+    if len(jwt_secret.encode("utf-8")) < 32:
+        raise RuntimeError("JWT_SECRET must contain at least 32 bytes. Configure a strong secret before starting YUREI.")
+    if not CORS_ORIGINS:
+        raise RuntimeError("CORS_ORIGINS must contain at least one trusted frontend origin.")
     await db.users.create_index("email", unique=True)
     await db.users.create_index("id", unique=True)
     await db.login_attempts.create_index("identifier")
