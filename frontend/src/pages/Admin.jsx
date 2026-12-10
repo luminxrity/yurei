@@ -130,22 +130,19 @@ function GenerationPanel() {
   const load = () => api.get("/admin/generation-status").then((r) => setS(r.data)).catch(() => {});
   useEffect(() => { load(); const t = setInterval(load, 10000); return () => clearInterval(t); }, []);
   const start = async () => {
-    if (!window.confirm("Lancer la génération réaliste de toutes les pièces et des mannequins YUREI ? Cela consomme du crédit Universal Key.")) return;
-    try { await api.post("/admin/generate-all", { origin_url: window.location.origin }); toast.success("Génération lancée"); load(); } catch (e) { toast.error(errMsg(e)); }
+    if (!window.confirm("Lancer la génération des modèles 3D des vêtements ? Cela consomme du crédit Universal Key.")) return;
+    try { await api.post("/admin/generate-all", { origin_url: window.location.origin }); toast.success("Génération des vêtements lancée"); load(); } catch (e) { toast.error(errMsg(e)); }
   };
   const g = s?.garments || {};
-  const l = s?.looks || {};
   return (
     <div className="panel mt-8 flex flex-wrap items-center gap-6 p-5" data-testid="admin-generation-panel">
       <div className="flex-1">
-        <div className="label text-[11px] text-ink-2">3D réaliste</div>
+        <div className="label text-[11px] text-ink-2">Modèles 3D des vêtements</div>
         <div className="mt-2 text-sm text-ink" data-testid="admin-generation-status">
-          Vêtements : {g.published || 0} publiés · {g.draft || 0} à valider · {g.generating || 0} en cours · {(g.none || 0) + (g.error || 0)} à faire
-          <br />Mannequins & avatars : {l.ready || 0} prêts · {l.running || 0} en cours · {l.error || 0} en échec
+          {g.published || 0} publiés · {g.draft || 0} à valider · {g.generating || 0} en cours · {(g.none || 0) + (g.error || 0)} à faire
         </div>
-        {s?.last_error && <div className="mt-1 text-xs text-ink-2">Dernière erreur : {s.last_error}</div>}
       </div>
-      <button className="btn-primary" onClick={start} data-testid="admin-generate-all">Tout générer en réaliste</button>
+      <button className="btn-primary" onClick={start} data-testid="admin-generate-all">Générer les vêtements</button>
     </div>
   );
 }
