@@ -7,6 +7,7 @@ development no longer requires a database server.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import threading
 import uuid
@@ -153,18 +154,27 @@ class SQLiteCollection:
                     raise ValueError(f"Valeur déjà utilisée pour {self.name}.{field}")
 
     async def create_index(self, field, unique=False, **kwargs):
-        if unique:
-            with self.store.lock, self.store.connection:
-                docs = self._all()
-                seen = set()
-                for doc in docs:
-                    value = _get(doc, field)
-                    if value is not None:
-                        marker = json.dumps(value, sort_keys=True, default=str)
-                        if marker in seen:
-                            raise ValueError(f"Index unique impossible : doublon dans {self.name}.{field}")
-                        seen.add(marker)
+        if not re.fullmatch(r"[A-Za-z0-9_.]+", field) or not re.fullmatch(r"[A-Za-z0-9_]+", self.name):
+            raise ValueError("Nom d'index SQLite invalide")
+        path = "$." + ".".join(f'"{part}"' for part in field.split("."))
+        index_name = f"idx_{'unique_' if unique else ''}{self.name}_{field.replace('.', '_')}"
+        with self.store.lock, self.store.connection:
+            if unique:
+                try:
+                    self.store.connection.execute(
+                        f'CREATE UNIQUE INDEX IF NOT EXISTS "{index_name}" '
+                        f'ON documents(json_extract(doc, \'{path}\')) '
+                        f'WHERE collection=\'{self.name}\' AND json_type(doc, \'{path}\') IS NOT NULL '
+                        f'AND json_type(doc, \'{path}\') != \'null\''
+                    )
+                except sqlite3.IntegrityError as exc:
+                    raise ValueError(f"Index unique impossible : doublon dans {self.name}.{field}") from exc
                 self.store.unique.setdefault(self.name, set()).add(field)
+            else:
+                self.store.connection.execute(
+                    f'CREATE INDEX IF NOT EXISTS "{index_name}" '
+                    f'ON documents(json_extract(doc, \'{path}\')) WHERE collection=\'{self.name}\''
+                )
         return field
 
     async def find_one(self, query=None, projection=None):
