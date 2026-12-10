@@ -654,6 +654,26 @@ async def startup():
     email = os.environ["ADMIN_EMAIL"].lower()
     if not await db.users.find_one({"email": email}):
         await db.users.insert_one(new_user_doc(email, "YUREI", os.environ["ADMIN_PASSWORD"], "admin", "0000"))
+
+    # Comptes de démonstration réservés aux tests locaux : jamais créés en production.
+    if os.environ.get("YUREI_TEST_MODE") == "1":
+        test_accounts = [
+            ("client@yurei.fr", "Client2026!", "Client test", 500, {"color": "graphite", "finish": "mat"}),
+            ("legacy@yurei.fr", "Legacy2026!", "Legacy test", 4000, {"color": "anthracite", "finish": "gaufre"}),
+        ]
+        for test_email, password, pseudo, points, card in test_accounts:
+            user = await db.users.find_one({"email": test_email})
+            if user:
+                await db.users.update_one(
+                    {"id": user["id"]},
+                    {"$set": {"password_hash": hash_pw(password), "points": points, "card": card, "role": "client"}},
+                )
+            else:
+                user = new_user_doc(test_email, pseudo, password, "client", await next_member_number())
+                user.update({"points": points, "card": card})
+                await db.users.insert_one(user)
+        # Évite qu'un essai précédent bloque les connexions de test.
+        await db.login_attempts.delete_many({})
     async for u in db.users.find({}, {"_id": 0, "id": 1, "card": 1}):
         if u.get("card") != norm_card(u.get("card")):
             await db.users.update_one({"id": u["id"]}, {"$set": {"card": norm_card(u.get("card"))}})
