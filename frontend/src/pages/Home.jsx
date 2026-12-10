@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../components/ui/accordion";
-import { Lines, Reveal, Eyebrow } from "../components/Motion";
+import { Lines, Eyebrow } from "../components/Motion";
 import Card3D from "../components/Card3D";
 import ProductCard from "../components/ProductCard";
 import { useApp } from "../lib/store";
@@ -108,7 +108,7 @@ function Tiers() {
         <Eyebrow>Programme membre</Eyebrow>
         <h2 className={`mt-3 ${H2}`}>Les niveaux de fidélité</h2>
         <div className="mt-10 grid gap-0 border-y border-line sm:grid-cols-2 lg:grid-cols-4">
-          {tiers.map((tier, index) => (
+          {tiers.map((tier) => (
             <div key={tier.name} className="border-b border-line p-5 sm:border-r lg:border-b-0">
               <div className="text-xs text-ink-2">{tier.threshold}</div>
               <h3 className="mt-4 text-lg font-semibold">{tier.name}</h3>
