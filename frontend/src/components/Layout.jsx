@@ -44,8 +44,9 @@ export function Nav() {
   const admin = user?.role === "admin";
   const account = user ? "/profil" : "/connexion";
   const clear = loc.pathname === "/" && !scrolled && !open;
+  const transparent = scrolled && !open;
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 ${clear ? "nav-clear" : "nav-solid"}`} data-testid="site-nav">
+    <header className={`fixed inset-x-0 top-0 z-50 ${transparent ? "nav-transparent" : clear ? "nav-clear" : "nav-solid"}`} data-testid="site-nav">
       <div className="mx-auto grid h-[82px] max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 sm:px-10">
         <nav className="hidden items-center gap-10 md:flex">
           {LINKS.map(([to, l, id]) => <Link key={id} to={to} className="nav-link" data-testid={id}>{l}</Link>)}
