@@ -74,9 +74,43 @@ $CompileExit = $LASTEXITCODE
 Pop-Location
 if ($CompileExit -ne 0) { Fail "Une erreur de syntaxe Python a été détectée." }
 
+# Les tests d'intégration utilisent MongoDB et l'API sur le port 8001.
+# Démarrer MongoDB avant l'API et avant pytest.
+Write-Host "[5/8] Démarrage de MongoDB pour les tests..." -ForegroundColor Cyan
+if (-not (Test-Port "127.0.0.1" 27017)) {
+  if (Get-Command docker -ErrorAction SilentlyContinue) {
+    & docker start yurei-mongo *> $null
+    if ($LASTEXITCODE -ne 0) {
+      & docker run -d --name yurei-mongo -p 27017:27017 mongo:7
+      if ($LASTEXITCODE -ne 0) { Fail "MongoDB absent. Lance MongoDB localement ou installe Docker Desktop." }
+    }
+    for ($i=0; $i -lt 30 -and -not (Test-Port "127.0.0.1" 27017); $i++) { Start-Sleep -Seconds 2 }
+  }
+}
+if (-not (Test-Port "127.0.0.1" 27017)) {
+  Fail "MongoDB ne répond pas sur 127.0.0.1:27017. Installe/démarre MongoDB ou Docker Desktop, puis relance ce fichier."
+}
+
 $TestFiles = Get-ChildItem -Path $Backend -Recurse -File -Include "test_*.py","*_test.py" | Where-Object { $_.FullName -notmatch "\\.venv\\" }
 if ($TestFiles.Count -gt 0) {
-  Write-Host "[5/7] Exécution des tests backend..." -ForegroundColor Cyan
+  Write-Host "Démarrage temporaire de l'API de test sur http://127.0.0.1:8001..." -ForegroundColor Cyan
+  if (-not (Test-Port "127.0.0.1" 8001)) {
+    $TestBackendCommand = "Set-Location '$Backend'; & '$VenvPython' -m uvicorn server:app --host 127.0.0.1 --port 8001"
+    Start-Process powershell.exe -ArgumentList @("-NoExit","-ExecutionPolicy","Bypass","-Command",$TestBackendCommand)
+    $ApiReady = $false
+    for ($i=0; $i -lt 30; $i++) {
+      Start-Sleep -Seconds 2
+      try {
+        $null = Invoke-WebRequest -Uri "http://127.0.0.1:8001/api/docs" -TimeoutSec 2 -UseBasicParsing
+        $ApiReady = $true
+        break
+      } catch {}
+    }
+    if (-not $ApiReady) { Fail "L'API de test ne démarre pas sur le port 8001. Consulte la fenêtre backend ouverte." }
+  } else {
+    Write-Host "Un service répond déjà sur le port 8001 : il sera utilisé par les tests." -ForegroundColor Yellow
+  }
+  Write-Host "[6/8] Exécution des tests backend..." -ForegroundColor Cyan
   Push-Location $Backend
   & $VenvPython -m pytest -q
   $PytestExit = $LASTEXITCODE
@@ -86,7 +120,7 @@ if ($TestFiles.Count -gt 0) {
   Write-Host "[5/7] Aucun fichier de test backend trouvé : vérification syntaxique effectuée, tests unitaires ignorés." -ForegroundColor Yellow
 }
 
-Write-Host "[6/7] Installation des dépendances frontend et compilation..." -ForegroundColor Cyan
+Write-Host "[7/8] Installation des dépendances frontend et compilation..." -ForegroundColor Cyan
 Push-Location $Frontend
 if (-not (Test-Path (Join-Path $Frontend "node_modules"))) {
   & npm install
@@ -97,21 +131,7 @@ $BuildExit = $LASTEXITCODE
 Pop-Location
 if ($BuildExit -ne 0) { Fail "Le build frontend a échoué. Consulte le message d'erreur ci-dessus." }
 
-Write-Host "[7/7] Démarrage des services locaux..." -ForegroundColor Cyan
-if (-not (Test-Port "127.0.0.1" 27017)) {
-  if (Get-Command docker -ErrorAction SilentlyContinue) {
-    Write-Host "MongoDB ne répond pas. Tentative de démarrage avec Docker..."
-    & docker start yurei-mongo *> $null
-    if ($LASTEXITCODE -ne 0) {
-      & docker run -d --name yurei-mongo -p 27017:27017 mongo:7
-      if ($LASTEXITCODE -ne 0) { Fail "MongoDB absent. Lance MongoDB localement ou installe Docker Desktop." }
-    }
-    for ($i=0; $i -lt 20 -and -not (Test-Port "127.0.0.1" 27017); $i++) { Start-Sleep -Seconds 2 }
-  }
-}
-if (-not (Test-Port "127.0.0.1" 27017)) {
-  Fail "MongoDB ne répond pas sur 127.0.0.1:27017. Installe/démarre MongoDB ou Docker Desktop, puis relance ce fichier."
-}
+Write-Host "[8/8] Démarrage du site..." -ForegroundColor Cyan
 if ((Test-Port "127.0.0.1" 8000) -or (Test-Port "127.0.0.1" 3000)) {
   Write-Host "Attention : le port 8000 ou 3000 est déjà utilisé. Ferme l'ancien serveur YUREI avant de relancer." -ForegroundColor Yellow
 }
