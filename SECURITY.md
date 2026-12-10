@@ -4,7 +4,7 @@
 
 - `JWT_SECRET` : secret aléatoire d'au moins 32 octets. Ne jamais le committer.
 - `CORS_ORIGINS` : liste séparée par des virgules des origines exactes du frontend, sans chemin ni slash final. Exemple : `https://boutique.example,https://www.boutique.example`.
-- `MONGO_URL` et `DB_NAME` : connexion MongoDB et base de données.
+- `SQLITE_PATH` : chemin du fichier SQLite (par défaut `yurei.db`, créé automatiquement dans `backend/`).
 - `STRIPE_SECRET_KEY` : clé secrète Stripe.
 - `STRIPE_WEBHOOK_SECRET` : secret de signature du webhook Stripe.
 - `ADMIN_EMAIL` et `ADMIN_PASSWORD` : identifiants initiaux du compte administrateur.
@@ -23,6 +23,13 @@ En développement local, l'API autorise par défaut `http://localhost:3000` et `
 - Conserver la clé Stripe secrète uniquement côté backend.
 - Configurer le webhook Stripe avec `STRIPE_WEBHOOK_SECRET`.
 - Ne jamais considérer une redirection de retour du navigateur comme une preuve de paiement : le backend vérifie l'état de la session Stripe et traite les événements signés.
+
+## Base de données
+
+- SQLite ne nécessite aucun service externe. Le fichier est créé automatiquement au démarrage.
+- En production, place `SQLITE_PATH` sur un volume persistant et sauvegarde régulièrement le fichier ainsi que ses fichiers WAL éventuels après arrêt propre de l'application.
+- SQLite convient à un catalogue et à quelques milliers de comptes, mais ses écritures sont sérialisées. Pour une forte concurrence de commandes ou plusieurs instances backend, préfère PostgreSQL.
+- La migration du code ne copie pas automatiquement les données d'une ancienne base MongoDB. Exporte et importe les comptes, commandes et médias avant de basculer une installation qui contient déjà des données.
 
 ## Déploiement
 
