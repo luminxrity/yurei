@@ -21,7 +21,7 @@ export default function Auth() {
     try {
       const { data } = await api.post(mode === "login" ? "/auth/login" : "/auth/register", mode === "login" ? { email: f.email, password: f.password } : f);
       onAuth(data);
-      nav(data.user.role === "admin" ? "/admin" : mode === "register" ? "/profil?tab=avatar" : "/profil");
+      nav(data.user.role === "admin" ? "/admin" : mode === "register" ? "/profil?tab=carte" : "/profil");
     } catch (e2) {
       setErr(errMsg(e2));
     } finally {
@@ -48,7 +48,8 @@ export default function Auth() {
             <label className="block"><span className="label mb-2 block text-ink-2">Pseudo</span><input className="field" value={f.pseudo} onChange={set("pseudo")} required minLength={2} data-testid="auth-pseudo-input" /></label>
           )}
           <label className="block"><span className="label mb-2 block text-ink-2">Email</span><input className="field" type="email" value={f.email} onChange={set("email")} required data-testid="auth-email-input" /></label>
-          <label className="block"><span className="label mb-2 block text-ink-2">Mot de passe</span><input className="field" type="password" value={f.password} onChange={set("password")} required minLength={6} data-testid="auth-password-input" /></label>
+          <label className="block"><span className="label mb-2 block text-ink-2">Mot de passe</span><input className="field" type="password" value={f.password} onChange={set("password")} required minLength={mode === "register" ? 10 : undefined} maxLength={72} data-testid="auth-password-input" /></label>
+          {mode === "register" && <p className="-mt-3 text-xs text-ink-2">10 caractères minimum. Maximum 72 octets UTF-8.</p>}
         </div>
         {err && <p className="mt-6 border-l border-ink pl-3 text-sm text-ink" data-testid="auth-error">{err}</p>}
         <button className="btn-primary mt-10 w-full" disabled={busy} data-testid="auth-submit-btn">{busy ? "…" : mode === "login" ? "Se connecter" : "Créer mon compte"}</button>
