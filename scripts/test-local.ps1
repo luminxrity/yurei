@@ -76,7 +76,7 @@ if ($CompileExit -ne 0) { Fail "Une erreur de syntaxe Python a été détectée.
 
 # SQLite est embarqué dans Python : aucun serveur ni conteneur à démarrer.
 Write-Host "[5/8] Préparation de la base SQLite..." -ForegroundColor Cyan
-Write-Host "La base backend/yurei.db sera créée automatiquement au premier démarrage."
+Write-Host "La base de test backend/yurei-test.db sera créée automatiquement au démarrage de l’API de test."
 $TestFiles = Get-ChildItem -Path $Backend -Recurse -File -Include "test_*.py","*_test.py" | Where-Object { $_.FullName -notmatch "\\.venv\\" }
 if ($TestFiles.Count -gt 0) {
   Write-Host "Démarrage temporaire de l'API de test sur http://127.0.0.1:8001..." -ForegroundColor Cyan
