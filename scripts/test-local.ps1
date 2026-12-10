@@ -81,7 +81,8 @@ $TestFiles = Get-ChildItem -Path $Backend -Recurse -File -Include "test_*.py","*
 if ($TestFiles.Count -gt 0) {
   Write-Host "Démarrage temporaire de l'API de test sur http://127.0.0.1:8001..." -ForegroundColor Cyan
   if (-not (Test-Port "127.0.0.1" 8001)) {
-    $TestBackendCommand = "Set-Location '$Backend'; & '$VenvPython' -m uvicorn server:app --host 127.0.0.1 --port 8001"
+    $TestDb = Join-Path $Backend "yurei-test.db"
+    $TestBackendCommand = "$env:YUREI_TEST_MODE='1'; $env:SQLITE_PATH='$TestDb'; Set-Location '$Backend'; & '$VenvPython' -m uvicorn server:app --host 127.0.0.1 --port 8001"
     Start-Process powershell.exe -ArgumentList @("-NoExit","-ExecutionPolicy","Bypass","-Command",$TestBackendCommand)
     $ApiReady = $false
     for ($i=0; $i -lt 30; $i++) {
