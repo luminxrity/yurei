@@ -25,7 +25,7 @@ def test_sqlite_store_crud_and_unique_index(tmp_path):
         assert updated["points"] == 10
         assert updated["wardrobe"] == [{"slug": "tee"}]
 
-        with pytest.raises((ValueError, Exception)):
+        with pytest.raises(ValueError):
             await db.users.insert_one({"id": "u2", "email": "client@example.com"})
         await db.close()
 
