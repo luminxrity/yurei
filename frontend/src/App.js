@@ -1,6 +1,9 @@
 import React, { useEffect, Suspense, lazy } from "react";
 import "@/App.css";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { View } from "@react-three/drei";
+import * as THREE from "three";
 import Lenis from "lenis";
 import { Toaster } from "./components/ui/sonner";
 import { AppProvider } from "./lib/store";
@@ -39,6 +42,30 @@ function Main({ children }) {
   return <main className={pathname === "/" ? "" : "pt-20"}>{children}</main>;
 }
 
+
+function ClearEachFrame() {
+  useFrame(({ gl }) => {
+    gl.setScissorTest(false);
+    gl.clear(true, true, true);
+  }, -1);
+  return null;
+}
+
+function GlobalCanvas() {
+  return (
+    <Canvas
+      eventSource={document.getElementById("root")}
+      eventPrefix="client"
+      style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 40 }}
+      dpr={[1, 1.6]}
+      gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.35 }}
+    >
+      <ClearEachFrame />
+      <View.Port />
+    </Canvas>
+  );
+}
+
 export default function App() {
   useEffect(() => {
     lenis = new Lenis({ duration: 1.15, smoothWheel: true });
@@ -71,6 +98,7 @@ export default function App() {
             </Suspense>
           </Main>
           <Footer />
+          <GlobalCanvas />
           <Toaster theme="light" position="bottom-center" />
         </div>
       </BrowserRouter>
