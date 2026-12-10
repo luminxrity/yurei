@@ -24,14 +24,14 @@ function Hero() {
       <div className="relative mx-auto w-full max-w-[1440px] px-5 pb-14 sm:px-10 sm:pb-20">
         <Eyebrow>YUREI · Collection</Eyebrow>
         <h1 className="mt-5 max-w-3xl font-display text-5xl leading-[1.02] sm:text-6xl lg:text-7xl" data-testid="hero-title">
-          <Lines lines={["Des essentiels,", "faits pour durer."]} />
+          <Lines lines={["L’allure,", "sans compromis."]} />
         </h1>
         <p className="mt-6 max-w-md text-sm leading-relaxed text-ink-2 sm:text-base">
-          Un vestiaire contemporain, des coupes précises et des détails maîtrisés.
+          Des pièces pensées avec intention. Des volumes justes, des matières choisies, rien de superflu.
         </p>
         <div className="mt-8 flex flex-wrap gap-4">
-          <Link to="/shop" className="btn-primary">Voir les collections</Link>
-          <Link to="/collection/essential" className="link-u self-center">Découvrir Essential</Link>
+          <Link to="/shop" className="btn-primary">Voir les pièces</Link>
+          <Link to="/collection/essential" className="link-u self-center">La ligne Essential</Link>
         </div>
       </div>
     </section>
@@ -44,8 +44,8 @@ function Selection() {
   return (
     <section className={`sec ${WRAP}`} data-testid="selection-section">
       <div className="mb-10 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-        <div><Eyebrow>À découvrir</Eyebrow><h2 className={`mt-3 ${H2}`}>Sélection YUREI</h2></div>
-        <Link to="/shop" className="link-u">Toutes les pièces</Link>
+        <div><Eyebrow>La sélection</Eyebrow><h2 className={`mt-3 ${H2}`}>Les pièces à retenir</h2></div>
+        <Link to="/shop" className="link-u">Tout le vestiaire</Link>
       </div>
       <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-7 lg:grid-cols-4">
         {items.map((product) => <ProductCard key={product.slug} product={product} />)}
@@ -60,9 +60,9 @@ function Manifesto() {
       <div className={`${WRAP} grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20`}>
         <Eyebrow>La marque</Eyebrow>
         <div>
-          <h2 className={H2}>Un vestiaire simple et fonctionnel.</h2>
+          <h2 className={H2}>La simplicité comme signature.</h2>
           <p className="mt-6 max-w-2xl text-sm leading-7 text-ink-2 sm:text-base">
-            YUREI développe des vêtements aux lignes sobres et aux volumes équilibrés. Chaque pièce est pensée pour être portée facilement, seule ou au quotidien.
+            Nous travaillons la coupe, la proportion et la matière. Des vêtements qui se suffisent à eux-mêmes, conçus pour traverser les saisons sans suivre le bruit des tendances.
           </p>
           <Link to="/shop" className="link-u mt-8">Explorer les collections</Link>
         </div>
@@ -79,9 +79,9 @@ function Membership() {
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
         <div>
           <Eyebrow>Programme membre</Eyebrow>
-          <h2 className={`mt-3 ${H2}`}>Des avantages à chaque commande.</h2>
+          <h2 className={`mt-3 ${H2}`}>Le privilège de rester fidèle.</h2>
           <p className="mt-5 max-w-lg text-sm leading-7 text-ink-2 sm:text-base">
-            Retrouvez vos commandes, vos tailles et vos points dans un espace personnel. Votre fidélité vous donne accès à des avantages et à certaines collections en avant-première.
+            Un espace qui rassemble vos pièces, vos commandes et vos points. À mesure que vous avancez, de nouveaux accès et attentions s’ouvrent à vous.
           </p>
           <Link to={user ? "/profil?tab=carte" : "/connexion?mode=register"} className="link-u mt-8">
             {user ? "Voir mon compte" : "Créer un compte"}
@@ -106,7 +106,7 @@ function Tiers() {
     <section id="rangs" className="sec border-t border-line" data-testid="tiers-section">
       <div className={WRAP}>
         <Eyebrow>Programme membre</Eyebrow>
-        <h2 className={`mt-3 ${H2}`}>Les niveaux de fidélité</h2>
+        <h2 className={`mt-3 ${H2}`}>Votre place dans le Club</h2>
         <div className="mt-10 grid gap-0 border-y border-line sm:grid-cols-2 lg:grid-cols-4">
           {tiers.map((tier) => (
             <div key={tier.name} className="border-b border-line p-5 sm:border-r lg:border-b-0">
@@ -152,7 +152,7 @@ export default function Home() {
       <Faq />
       <section className="border-t border-line px-5 py-20 text-center sm:px-10" data-testid="final-cta">
         <Eyebrow>YUREI</Eyebrow>
-        <h2 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl">Découvrez les collections.</h2>
+        <h2 className="mt-4 font-display text-3xl sm:text-4xl lg:text-5xl">Trouvez votre prochaine pièce.</h2>
         <Link to="/shop" className="btn-primary mt-8">Voir les collections</Link>
       </section>
     </div>
