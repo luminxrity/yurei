@@ -248,3 +248,6 @@ hr, [class~="border-t"], [class~="border-b"], .tab { border-top: 0 !important; b
 .yr-hero__edition span+span{color:#252522}
 @media(max-width:850px){.yr-hero--campaign{grid-template-columns:1fr;gap:24px}.yr-hero__model{height:620px;min-height:0}.yr-hero__edition{margin-top:30px}}
 @media(max-width:600px){.yr-hero__model{height:470px}.yr-hero__model>img{object-position:43% center}.yr-hero__model-caption{left:12px;bottom:12px}.yr-hero__model .yr-hero__stamp{right:12px;top:12px}}
+
+.yr-shop-editorial img{height:430px;object-fit:cover;object-position:48% 42%;mix-blend-mode:normal}
+@media(max-width:600px){.yr-shop-editorial img{height:340px;object-position:45% center}}
