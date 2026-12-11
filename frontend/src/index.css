@@ -158,3 +158,27 @@ hr,[class~="border-t"],[class~="border-b"],.tab { border-top:0 !important; borde
  .y-collection-footer a { font-size:8px; }
 }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
+
+.y-brandmark{display:inline-block;color:#f3f3f0;font-family:"Playfair Display",serif;font-size:25px;font-weight:600;letter-spacing:.14em}
+.y-shop{min-height:100vh;padding:150px clamp(22px,6vw,92px) 80px;background:#080808;color:#f3f3f0}
+.y-shop__header{max-width:1420px;margin:0 auto 65px}
+.y-shop__header h1{margin-top:22px;font-family:"Playfair Display",serif;font-size:clamp(58px,8vw,112px);line-height:.9;letter-spacing:-.065em}
+.y-shop__header h1 em{color:#999;font-weight:500}
+.y-shop__header>p:last-child{margin-top:24px;color:#999;font-size:12px;letter-spacing:.06em}
+.y-shop__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;max-width:1420px;margin:0 auto}
+.y-shop__item{min-width:0}
+.y-shop__visual{position:relative;aspect-ratio:3/4;overflow:hidden;background:#171717}
+.y-shop__visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:4%;transition:opacity .4s ease,transform .6s var(--ease)}
+.y-shop__visual .y-shop__back{opacity:0}
+.y-shop__item:hover .y-shop__visual img:first-child{opacity:0;transform:scale(1.025)}
+.y-shop__item:hover .y-shop__visual .y-shop__back{opacity:1;transform:scale(1.025)}
+.y-shop__visual>span{position:absolute;top:14px;left:14px;color:#888;font-size:8px;letter-spacing:.15em}
+.y-shop__caption{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.y-shop__caption h2{font-size:12px;font-weight:600}
+.y-shop__caption p{margin-top:3px;color:#999;font-size:11px}
+.y-shop__caption>span{color:#777;font-family:"Playfair Display",serif;font-size:17px}
+.y-shop__detail{margin-top:10px;color:#888;font-size:10px;line-height:1.6}
+.y-shop__footer{display:flex;justify-content:space-between;gap:20px;margin:60px auto 0;padding-top:20px;border-top:1px solid var(--line);color:#888;font-size:9px;letter-spacing:.15em}
+.y-shop__footer a{color:#eee}
+@media(max-width:900px){.y-shop__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 14px}}
+@media(max-width:600px){.y-shop{padding:125px 18px 55px}.y-shop__header{margin-bottom:40px}.y-shop__grid{gap:28px 10px}.y-shop__visual img{padding:1%}.y-shop__detail{font-size:9px}.y-shop__footer{font-size:7px}}
