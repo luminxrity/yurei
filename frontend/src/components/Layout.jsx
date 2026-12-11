@@ -3,13 +3,13 @@ import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../lib/store";
 
 const LINKS = [
-  ["/shop", "Les pièces", "nav-collections"],
+  ["/shop", "La collection", "nav-collections"],
   ["/#club", "Le Club", "nav-club"],
   ["/#faq", "FAQ", "nav-faq"],
 ];
 
 export const BrandMark = ({ className = "" }) => (
-  <img src="/assets/brand/logo-yurei-anthracite.png" alt="YUREI" className={`h-9 w-auto sm:h-10 ${className}`} />
+  <span className={`y-brandmark ${className}`} aria-label="YUREI">YUREI</span>
 );
 
 function useScrolled(px = 40) {
@@ -26,7 +26,7 @@ function useScrolled(px = 40) {
 function MobileMenu({ account, admin }) {
   const links = [...LINKS, [account, "Compte", "nav-account"], ...(admin ? [["/admin", "Atelier", "nav-admin"]] : [])];
   return (
-    <div className="fixed inset-x-0 bottom-0 top-[82px] overflow-y-auto border-t border-line bg-bone px-5 py-12 md:hidden" data-testid="nav-mobile-menu">
+    <div className="fixed inset-x-0 bottom-0 top-[82px] overflow-y-auto border-t border-line bg-black px-5 py-12 md:hidden" data-testid="nav-mobile-menu">
       {links.map(([to, l, id]) => (
         <Link key={id} to={to} className="block border-b border-line py-5 font-display text-4xl text-ink" data-testid={`${id}-mobile`}>{l}</Link>
       ))}
@@ -68,11 +68,11 @@ export function Nav() {
 
 export function Footer() {
   return (
-    <footer className="border-t border-line px-5 py-14 sm:px-10" data-testid="site-footer">
+    <footer className="border-t border-line bg-black px-5 py-14 sm:px-10" data-testid="site-footer">
       <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-6 text-xs text-ink-2 sm:flex-row sm:items-center">
-        <span>© {new Date().getFullYear()} YUREI. Le vêtement, dans sa forme essentielle.</span>
+        <span>© {new Date().getFullYear()} YUREI. Première collection.</span>
         <div className="flex gap-8">
-          <Link to="/shop" className="label text-ink-2 hover:text-ink" data-testid="footer-collections">Collections</Link>
+          <Link to="/shop" className="label text-ink-2 hover:text-ink" data-testid="footer-collections">Collection</Link>
           <Link to="/profil" className="label text-ink-2 hover:text-ink" data-testid="footer-profil">Profil</Link>
           <a href="/#faq" className="label text-ink-2 hover:text-ink" data-testid="footer-faq">FAQ</a>
         </div>
