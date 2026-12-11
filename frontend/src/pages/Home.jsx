@@ -17,9 +17,9 @@ const PRODUCTS=[
 const FAQ=[["Paiement","Le paiement est effectué par carte bancaire via Stripe."],["Compte membre","Votre compte conserve votre numéro de membre, vos tailles, vos commandes et votre garde-robe."],["Accès anticipé","Les collections en accès anticipé sont réservées aux rangs Spectre et Légende avant leur ouverture à tous."],["Retours et livraison","Les conditions de livraison et de retour sont précisées avant la validation de votre commande."]];
 
 function Hero(){
- return <section className="yr-hero" data-testid="hero">
-  <div className="yr-hero__intro"><Eyebrow>YUREI — COLLECTION 001</Eyebrow><h1>Le calme<br/><i>de l’essentiel.</i></h1><p>Une étude de lignes, de contrastes et de détails. La première collection YUREI réunit quatre pièces autour d’une même signature.</p><Link to="/shop" className="btn-primary">Découvrir la collection <span>↗</span></Link></div>
-  <div className="yr-hero__visual"><div className="yr-hero__image"><img src={ROOT+"/tshirt_face.png"} alt="T-shirt YR noir, vue de face"/></div><div className="yr-hero__side"><span>ÉTUDE N° 001</span><img src={ROOT+"/casquette_face.png"} alt="Casquette YR noire, vue de face"/><span>NOIR / SIGNATURE YR</span></div><div className="yr-hero__stamp">Y / R<br/><small>PREMIÈRE ÉDITION</small></div></div>
+ return <section className="yr-hero yr-hero--campaign" data-testid="hero">
+  <div className="yr-hero__intro"><Eyebrow>YUREI — COLLECTION 001</Eyebrow><h1>Le calme<br/><i>de l’essentiel.</i></h1><p>Une présence, une silhouette, une signature. La première collection YUREI prend vie au-delà du vêtement.</p><Link to="/shop" className="btn-primary">Découvrir la collection <span>↗</span></Link><div className="yr-hero__edition"><span>ÉDITION 001</span><span>NOIR · BRODERIE YR</span></div></div>
+  <div className="yr-hero__visual yr-hero__model"><img src="/assets/editorial/yurei-model-black.jpg" alt="Modèle portant le T-shirt YR noir de la première collection"/><span className="yr-hero__model-caption">YUREI / PORTRAIT 001</span><div className="yr-hero__stamp">Y / R<br/><small>PREMIÈRE ÉDITION</small></div></div>
   <div className="yr-hero__bottom"><span>YUREI STUDIO</span><span>LE VÊTEMENT, DANS SA FORME ESSENTIELLE.</span><span>01 — 04</span></div>
  </section>;
 }
