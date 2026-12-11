@@ -234,3 +234,17 @@ hr, [class~="border-t"], [class~="border-b"], .tab { border-top: 0 !important; b
 @media(max-width:850px){.yr-hero{grid-template-columns:1fr;padding-top:120px;gap:25px}.yr-hero__intro{margin:0}.yr-hero__visual{height:580px}.yr-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:35px 14px}.yr-lookbook__spread{grid-template-rows:350px 240px}.yr-lookbook__small{height:350px}.yr-lookbook__cap{height:240px}}
 @media(max-width:600px){.yr-hero{min-height:auto;padding:120px 20px 70px}.yr-hero__intro h1{font-size:58px}.yr-hero__visual{min-height:400px;height:430px;padding:10px;gap:7px}.yr-hero__bottom{left:20px;right:20px;font-size:6px;gap:10px}.yr-hero__bottom span:nth-child(2){text-align:center}.yr-section,.yr-lookbook,.yr-details{padding:75px 0}.yr-section-head{align-items:start;flex-direction:column}.yr-lookbook__heading{grid-template-columns:1fr;margin-bottom:35px}.yr-lookbook__heading h2{font-size:58px}.yr-lookbook__heading>p{justify-self:start}.yr-lookbook__spread{grid-template-columns:1fr 1fr;grid-template-rows:300px 200px;gap:8px}.yr-lookbook__large{grid-row:span 2}.yr-lookbook__small{height:300px}.yr-lookbook__cap{height:200px}.yr-lookbook__spread figcaption{font-size:6px;padding:8px}.yr-details__copy{display:block}.yr-details__copy h2{margin:18px 0}.yr-details__grid{grid-template-columns:1fr 1fr;gap:8px}.yr-details__grid figure:first-child{grid-column:1/-1}.yr-details__grid img{min-height:210px}.yr-manifesto{padding:75px 0}.yr-shop-intro{padding:125px 20px 45px;grid-template-columns:1fr}.yr-shop-intro h1{font-size:64px}.yr-shop-intro>p{justify-self:start}.yr-shop-grid{padding:0 20px 70px;gap:45px 10px}.yr-shop-card__visual{aspect-ratio:3/4}.yr-shop-card__side{width:29%;height:22%;bottom:75px}.yr-shop-editorial{margin:0 20px 60px;padding:35px 22px;grid-template-columns:1fr;gap:20px}.yr-shop-editorial img{height:280px}}
 @media(hover:none){.yr-product__back,.yr-shop-card__back{display:none}}
+
+
+/* YUREI — campagne éditoriale portée */
+.yr-hero--campaign{grid-template-columns:.82fr 1.18fr;gap:3vw}
+.yr-hero--campaign .yr-hero__intro{max-width:560px}
+.yr-hero--campaign .yr-hero__intro>p{max-width:370px}
+.yr-hero__model{display:block;min-height:0;height:min(760px,78vh);background:#d6cfc3;padding:0;overflow:hidden}
+.yr-hero__model>img{display:block;width:100%;height:100%;object-fit:cover;object-position:48% 45%;mix-blend-mode:normal;padding:0}
+.yr-hero__model-caption{position:absolute;left:20px;bottom:18px;color:#f1ece3;font-size:8px;letter-spacing:.16em;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.yr-hero__model .yr-hero__stamp{color:#f1ece3;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.yr-hero__edition{display:flex;gap:26px;margin-top:45px;padding-top:14px;border-top:1px solid var(--line);font-size:8px;letter-spacing:.14em;color:#777168}
+.yr-hero__edition span+span{color:#252522}
+@media(max-width:850px){.yr-hero--campaign{grid-template-columns:1fr;gap:24px}.yr-hero__model{height:620px;min-height:0}.yr-hero__edition{margin-top:30px}}
+@media(max-width:600px){.yr-hero__model{height:470px}.yr-hero__model>img{object-position:43% center}.yr-hero__model-caption{left:12px;bottom:12px}.yr-hero__model .yr-hero__stamp{right:12px;top:12px}}
