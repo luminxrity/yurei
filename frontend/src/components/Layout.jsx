@@ -4,6 +4,7 @@ import { useApp } from "../lib/store";
 
 const LINKS = [
   ["/shop", "Les pièces", "nav-collections"],
+  ["/#lookbook", "Lookbook", "nav-lookbook"],
   ["/#club", "Le Club", "nav-club"],
   ["/#faq", "FAQ", "nav-faq"],
 ];
