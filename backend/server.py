@@ -304,6 +304,42 @@ async def product(slug: str):
     return {"product": p, "collection": col}
 
 
+from pydantic import BaseModel, Field, field_validator
+
+class SupportRequestIn(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    email: str = Field(min_length=5, max_length=254)
+    order_number: str = Field(default="", max_length=80)
+    topic: str = Field(pattern="^(order|refund|return|defect|other)$")
+    message: str = Field(min_length=10, max_length=4000)
+
+    @field_validator("name", "email", "order_number", "message")
+    @classmethod
+    def trim_text(cls, value: str) -> str:
+        return value.strip()
+
+@api.post("/support/requests")
+async def create_support_request(body: SupportRequestIn, request: Request, u: Optional[dict] = Depends(optional_user)):
+    email = body.email.strip().lower()
+    if "@" not in email or "." not in email.rsplit("@", 1)[-1]:
+        raise HTTPException(400, "Adresse e-mail invalide")
+    reference = "YR-" + uuid.uuid4().hex[:8].upper()
+    await db.support_tickets.insert_one({
+        "reference": reference,
+        "user_id": u["id"] if u else None,
+        "name": body.name,
+        "email": email,
+        "order_number": body.order_number,
+        "topic": body.topic,
+        "message": body.message,
+        "status": "received",
+        "created_at": now().isoformat(),
+        "client_ip": request.client.host if request.client else None,
+    })
+    log.info("Support request %s received (%s)", reference, body.topic)
+    return {"ok": True, "reference": reference, "message": "Votre demande a bien été enregistrée."}
+
+
 # ---------- checkout ----------
 class CartItem(BaseModel):
     slug: str
