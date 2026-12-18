@@ -125,7 +125,7 @@ function Model3DControls({ slug, cw, onChange, onPreview, i }) {
   );
 }
 
-function GenerationPanel() {
+function SupportInbox() {\n  const [tickets, setTickets] = useState([]);\n  const [loading, setLoading] = useState(true);\n  const load = () => api.get("/admin/support/requests").then((r) => setTickets(r.data || [])).catch((e) => toast.error(errMsg(e))).finally(() => setLoading(false));\n  useEffect(() => { load(); }, []);\n  const labels = { order: "Suivi de commande", refund: "Remboursement", return: "Retour / échange", defect: "Article défectueux / erreur", other: "Autre demande" };\n  return <section className="mt-8 space-y-4" data-testid="admin-support-inbox"><div className="flex items-center justify-between"><div><p className="label text-ink-2">SERVICE CLIENT</p><h2 className="mt-2 font-display text-3xl">Demandes reçues</h2></div><button className="chip" onClick={load}>Actualiser</button></div>{loading ? <p className="text-sm text-ink-2">Chargement…</p> : tickets.length === 0 ? <p className="border-t border-line py-6 text-sm text-ink-2">Aucune demande pour le moment.</p> : tickets.map((t) => <article key={t.reference} className="panel border border-line p-5"><div className="flex flex-wrap justify-between gap-3"><div><span className="label text-ink-2">{t.reference} · {labels[t.topic] || t.topic}</span><h3 className="mt-2 text-lg">{t.name}</h3><a className="text-sm underline" href={"mailto:" + t.email}>{t.email}</a></div><span className="label text-ink-2">{new Date(t.created_at).toLocaleString("fr-FR")}</span></div>{t.order_number && <p className="mt-3 text-xs text-ink-2">Commande : {t.order_number}</p>}<p className="mt-4 whitespace-pre-wrap text-sm leading-6">{t.message}</p><p className="mt-4 text-[11px] text-ink-2">Statut : {t.status === "received" ? "Reçue" : t.status}</p></article>)}</section>;\n}\n\nfunction GenerationPanel() {
   const [s, setS] = useState(null);
   const load = () => api.get("/admin/generation-status").then((r) => setS(r.data)).catch(() => {});
   useEffect(() => { load(); const t = setInterval(load, 10000); return () => clearInterval(t); }, []);
@@ -263,7 +263,7 @@ export default function Admin() {
         {[["collections", "Collections"], ["pieces", "Pièces"]].map(([k, l]) => <button key={k} className="tab" data-on={tab === k} onClick={() => setTab(k)} data-testid={`admin-tab-${k}`}>{l}</button>)}
       </div>
 
-      {tab === "collections" && (
+      {tab === "support" && <SupportInbox />}\n\n      {tab === "collections" && (
         <div className="mt-8 space-y-4">
           {editCol ? <CollectionEditor initial={editCol} onDone={done} /> : <button className="btn-primary" onClick={() => setEditCol({ ...EMPTY_COL })} data-testid="admin-new-collection">Nouvelle collection</button>}
           {catalog.collections.map((c) => (
