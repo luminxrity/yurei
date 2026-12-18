@@ -339,7 +339,6 @@ async def create_support_request(body: SupportRequestIn, request: Request, u: Op
         "message": body.message,
         "status": "received",
         "created_at": now().isoformat(),
-        "client_ip": request.client.host if request.client else None,
     })
     log.info("Support request %s received (%s)", reference, body.topic)
     return {"ok": True, "reference": reference, "message": "Votre demande a bien été enregistrée."}
