@@ -318,7 +318,12 @@ class SupportRequestIn(BaseModel):
     def trim_text(cls, value: str) -> str:
         return value.strip()
 
-@api.get("/admin/support/requests")\nasync def admin_support_requests(_: dict = Depends(admin_user)):\n    return await db.support_tickets.find({}, {"_id": 0, "client_ip": 0}).sort("created_at", -1).to_list(200)\n\n\n@api.post("/support/requests")
+@api.get("/admin/support/requests")
+async def admin_support_requests(_: dict = Depends(admin_user)):
+    return await db.support_tickets.find({}, {"_id": 0, "client_ip": 0}).sort("created_at", -1).to_list(200)
+
+
+@api.post("/support/requests")
 async def create_support_request(body: SupportRequestIn, request: Request, u: Optional[dict] = Depends(optional_user)):
     email = body.email.strip().lower()
     if "@" not in email or "." not in email.rsplit("@", 1)[-1]:
@@ -375,7 +380,8 @@ async def checkout(body: CheckoutIn, u: dict = Depends(current_user)):
         items.append({"slug": p["slug"], "name": p["name"], "kind": p.get("kind", ""), "colorway": cwy["key"], "colorway_label": cwy["label"], "size": it.size, "qty": it.qty, "unit": unit, "drop": col.get("code", "")})
         lines.append({"quantity": it.qty, "price_data": {"currency": "eur", "unit_amount": int(round(unit * 100)),
                       "product_data": {"name": f"{p['name']} · {cwy['label']} · {it.size}"}}})
-    free_shipping_bundle = any(i.get("kind") == "tee" for i in items) and any(i.get("kind") == "cap" for i in items)\n    base = dict(line_items=lines, mode="payment",
+    free_shipping_bundle = any(i.get("kind") == "tee" for i in items) and any(i.get("kind") == "cap" for i in items)
+    base = dict(line_items=lines, mode="payment",
                 success_url=f"{body.origin_url}/payment/success?session_id={{CHECKOUT_SESSION_ID}}",
                 cancel_url=f"{body.origin_url}/payment/cancel", metadata={"user_id": u["id"], "free_shipping_bundle": "true" if free_shipping_bundle else "false"})
     # En mode de test local, ne contacte jamais l'API Stripe et ne crée aucun vrai paiement.
