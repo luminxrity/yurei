@@ -14,6 +14,7 @@ import Product from "./pages/Product";
 import Auth from "./pages/Auth";
 import Profile from "./pages/Profile";
 import Cart from "./pages/Cart";
+import Support from "./pages/Support";
 import PaymentResult from "./pages/PaymentResult";
 
 const Admin = lazy(() => import("./pages/Admin"));
@@ -39,7 +40,6 @@ function Main({ children }) {
   return <main className={pathname === "/" ? "" : "pt-20"}>{children}</main>;
 }
 
-
 function ClearEachFrame() {
   useFrame(({ gl }) => {
     gl.setScissorTest(false);
@@ -50,13 +50,10 @@ function ClearEachFrame() {
 
 function GlobalCanvas() {
   return (
-    <Canvas
-      eventSource={document.getElementById("root")}
-      eventPrefix="client"
+    <Canvas eventSource={document.getElementById("root")} eventPrefix="client"
       style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 40 }}
       dpr={[1, 1.6]}
-      gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.35 }}
-    >
+      gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.35 }}>
       <ClearEachFrame />
       <View.Port />
     </Canvas>
@@ -80,6 +77,7 @@ export default function App() {
                 <Route path="/connexion" element={<Auth />} />
                 <Route path="/profil" element={<Profile />} />
                 <Route path="/panier" element={<Cart />} />
+                <Route path="/support" element={<Support />} />
                 <Route path="/payment/success" element={<PaymentResult ok />} />
                 <Route path="/payment/cancel" element={<PaymentResult />} />
                 <Route path="/admin" element={<Admin />} />
