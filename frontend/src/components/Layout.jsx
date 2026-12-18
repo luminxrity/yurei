@@ -6,7 +6,7 @@ const LINKS = [
   ["/shop", "Les pièces", "nav-collections"],
   ["/#lookbook", "Lookbook", "nav-lookbook"],
   ["/#club", "Le Club", "nav-club"],
-  ["/#faq", "FAQ", "nav-faq"],
+  ["/support", "Assistance", "nav-support"],
 ];
 
 export const BrandMark = ({ className = "" }) => (
@@ -72,9 +72,10 @@ export function Footer() {
     <footer className="border-t border-line px-5 py-14 sm:px-10" data-testid="site-footer">
       <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-6 text-xs text-ink-2 sm:flex-row sm:items-center">
         <span>© {new Date().getFullYear()} YUREI. Le vêtement, dans sa forme essentielle.</span>
-        <div className="flex gap-8">
+        <div className="flex flex-wrap gap-8">
           <Link to="/shop" className="label text-ink-2 hover:text-ink" data-testid="footer-collections">Collections</Link>
           <Link to="/profil" className="label text-ink-2 hover:text-ink" data-testid="footer-profil">Profil</Link>
+          <Link to="/support" className="label text-ink-2 hover:text-ink" data-testid="footer-support">Support client</Link>
           <a href="/#faq" className="label text-ink-2 hover:text-ink" data-testid="footer-faq">FAQ</a>
         </div>
       </div>
