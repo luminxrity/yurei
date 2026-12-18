@@ -14,7 +14,7 @@ const PRODUCTS=[
  {id:"cap-black",name:"Casquette YR",color:"Noir",front:"casquette_face.png",back:"casquette_cote.png",note:"Logo brodé · signature latérale"},
  {id:"cap-white",name:"Casquette YR",color:"Blanc",front:"casquette_face_blanche.png",back:"casquette_cote_blanche.png",note:"Logo brodé · signature latérale"},
 ];
-const FAQ=[["Paiement","Le paiement est effectué par carte bancaire via Stripe."],["Compte membre","Votre compte conserve votre numéro de membre, vos tailles, vos commandes et votre garde-robe."],["Accès anticipé","Les collections en accès anticipé sont réservées aux rangs Spectre et Légende avant leur ouverture à tous."],["Retours et livraison","Les conditions de livraison et de retour sont précisées avant la validation de votre commande."]];
+const FAQ=[["Paiement","Le paiement est effectué par carte bancaire via Stripe."],["Compte membre","Votre compte conserve votre numéro de membre, vos tailles, vos commandes et votre garde-robe."],["Accès anticipé","Les collections en accès anticipé sont réservées aux rangs Spectre et Légende avant leur ouverture à tous."],["Livraison et retours","La livraison est offerte dès que votre panier contient au moins un T-shirt et une casquette. Pour toute question de retour ou de remboursement, utilisez notre espace Support client."]];
 
 function Hero(){
  return <section className="yr-hero yr-hero--campaign" data-testid="hero">
