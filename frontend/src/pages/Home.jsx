@@ -18,7 +18,7 @@ const FAQ=[["Paiement","Le paiement est effectué par carte bancaire via Stripe.
 
 function Hero(){
  return <section className="yr-hero yr-hero--campaign" data-testid="hero">
-  <div className="yr-hero__intro"><Eyebrow>YUREI — COLLECTION 001</Eyebrow><h1>Le calme<br/><i>de l’essentiel.</i></h1><p>Une présence, une silhouette, une signature. La première collection YUREI prend vie au-delà du vêtement.</p><Link to="/shop" className="btn-primary">Découvrir la collection <span>↗</span></Link><div className="yr-hero__edition"><span>ÉDITION 001</span><span>NOIR · BRODERIE YR</span></div></div>
+  <div className="yr-hero__intro"><Eyebrow>YUREI — COLLECTION 001</Eyebrow><div className="mb-6 border border-current/30 px-4 py-4"><span className="text-[10px] tracking-[.2em]">OFFRE YUREI 001</span><p className="mt-2 text-sm font-medium">CASQUETTE + T-SHIRT = LIVRAISON OFFERTE.</p></div><h1>Le calme<br/><i>de l’essentiel.</i></h1><p>Une présence, une silhouette, une signature. La première collection YUREI prend vie au-delà du vêtement.</p><Link to="/shop" className="btn-primary">Découvrir la collection <span>↗</span></Link><div className="yr-hero__edition"><span>ÉDITION 001</span><span>NOIR · BRODERIE YR</span></div></div>
   <div className="yr-hero__visual yr-hero__model"><img src="/assets/editorial/yurei-model-black.jpg" alt="Modèle portant le T-shirt YR noir de la première collection"/><span className="yr-hero__model-caption">YUREI / PORTRAIT 001</span><div className="yr-hero__stamp">Y / R<br/><small>PREMIÈRE ÉDITION</small></div></div>
   <div className="yr-hero__bottom"><span>YUREI STUDIO</span><span>LE VÊTEMENT, DANS SA FORME ESSENTIELLE.</span><span>01 — 04</span></div>
  </section>;
