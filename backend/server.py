@@ -372,12 +372,12 @@ async def checkout(body: CheckoutIn, u: dict = Depends(current_user)):
         cwy = next((c for c in p["colorways"] if c["key"] == it.colorway), p["colorways"][0])
         unit = round(float(p["price"]) * (100 - tier["discount"]) / 100, 2)
         total += unit * it.qty
-        items.append({"slug": p["slug"], "name": p["name"], "colorway": cwy["key"], "colorway_label": cwy["label"], "size": it.size, "qty": it.qty, "unit": unit, "drop": col.get("code", "")})
+        items.append({"slug": p["slug"], "name": p["name"], "kind": p.get("kind", ""), "colorway": cwy["key"], "colorway_label": cwy["label"], "size": it.size, "qty": it.qty, "unit": unit, "drop": col.get("code", "")})
         lines.append({"quantity": it.qty, "price_data": {"currency": "eur", "unit_amount": int(round(unit * 100)),
                       "product_data": {"name": f"{p['name']} · {cwy['label']} · {it.size}"}}})
-    base = dict(line_items=lines, mode="payment",
+    free_shipping_bundle = any(i.get("kind") == "tee" for i in items) and any(i.get("kind") == "cap" for i in items)\n    base = dict(line_items=lines, mode="payment",
                 success_url=f"{body.origin_url}/payment/success?session_id={{CHECKOUT_SESSION_ID}}",
-                cancel_url=f"{body.origin_url}/payment/cancel", metadata={"user_id": u["id"]})
+                cancel_url=f"{body.origin_url}/payment/cancel", metadata={"user_id": u["id"], "free_shipping_bundle": "true" if free_shipping_bundle else "false"})
     # En mode de test local, ne contacte jamais l'API Stripe et ne crée aucun vrai paiement.
     # L'URL simulée permet de tester le flux checkout sans clé Stripe ni accès réseau.
     if os.environ.get("YUREI_TEST_MODE") == "1":
@@ -393,10 +393,10 @@ async def checkout(body: CheckoutIn, u: dict = Depends(current_user)):
         checkout_url = session.url
 
     await db.payment_transactions.insert_one({
-        "session_id": session_id, "user_id": u["id"], "items": items, "amount": round(total, 2), "currency": "eur",
+        "session_id": session_id, "user_id": u["id"], "items": items, "amount": round(total, 2), "currency": "eur", "free_shipping_bundle": free_shipping_bundle,
         "discount": tier["discount"], "status": "initiated", "payment_status": "pending", "rewarded": False,
         "created_at": now().isoformat(), "updated_at": now().isoformat()})
-    return {"checkout_url": checkout_url, "session_id": session_id}
+    return {"checkout_url": checkout_url, "session_id": session_id, "free_shipping_bundle": free_shipping_bundle}
 
 
 async def mark_paid(session_id: str, extra: dict):
