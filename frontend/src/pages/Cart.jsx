@@ -10,7 +10,8 @@ export default function Cart() {
   const lines = cart.map((l) => ({ ...l, p: catalog.products.find((p) => p.slug === l.slug) })).filter((l) => l.p);
   const discount = user?.tier?.discount || 0;
   const sub = lines.reduce((a, l) => a + l.p.price * l.qty, 0);
-  const total = sub * (100 - discount) / 100;\n  const freeShippingBundle = lines.some((l) => l.p.kind === "tee") && lines.some((l) => l.p.kind === "cap");
+  const total = sub * (100 - discount) / 100;
+  const freeShippingBundle = lines.some((l) => l.p.kind === "tee") && lines.some((l) => l.p.kind === "cap");
   const qty = (i, d) => setCart((c) => c.map((x, j) => (j === i ? { ...x, qty: Math.max(1, Math.min(10, x.qty + d)) } : x)));
   const pay = async () => {
     setBusy(true);
@@ -49,7 +50,8 @@ export default function Cart() {
               );
             })}
           </div>
-          <div className="h-fit bg-stone p-8" data-testid="cart-summary">\n            <div className={`mb-6 border px-4 py-4 text-sm ${freeShippingBundle ? "border-ink bg-ink text-bone" : "border-line text-ink"}`} data-testid="cart-shipping-offer"><b>{freeShippingBundle ? "LIVRAISON OFFERTE" : "LIVRAISON OFFERTE AVEC VOTRE DUO"}</b><p className="mt-1 text-xs opacity-80">{freeShippingBundle ? "Votre panier contient une casquette et un T-shirt : vous bénéficiez de la livraison gratuite." : "Ajoutez au moins une casquette et un T-shirt pour bénéficier de la livraison gratuite."}</p></div>
+          <div className="h-fit bg-stone p-8" data-testid="cart-summary">
+            <div className={`mb-6 border px-4 py-4 text-sm ${freeShippingBundle ? "border-ink bg-ink text-bone" : "border-line text-ink"}`} data-testid="cart-shipping-offer"><b>{freeShippingBundle ? "LIVRAISON OFFERTE" : "LIVRAISON OFFERTE AVEC VOTRE DUO"}</b><p className="mt-1 text-xs opacity-80">{freeShippingBundle ? "Votre panier contient une casquette et un T-shirt : vous bénéficiez de la livraison gratuite." : "Ajoutez au moins une casquette et un T-shirt pour bénéficier de la livraison gratuite."}</p></div>
             <div className="flex justify-between text-sm text-ink"><span>Sous-total</span><span>{eur(sub)}</span></div>
             {discount > 0 && <div className="mt-3 flex justify-between text-sm text-ink"><span>Remise {user.tier.name}</span><span>-{discount} %</span></div>}
             <div className="mt-6 flex items-baseline justify-between border-t border-line pt-6"><span className="label">Total</span><span className="text-2xl font-light" data-testid="cart-total">{eur(total)}</span></div>
