@@ -260,7 +260,7 @@ export default function Admin() {
       )}
       <GenerationPanel />
       <div className="mt-12 flex gap-8">
-        {[["collections", "Collections"], ["pieces", "Pièces"]].map(([k, l]) => <button key={k} className="tab" data-on={tab === k} onClick={() => setTab(k)} data-testid={`admin-tab-${k}`}>{l}</button>)}
+        {[["collections", "Collections"], ["pieces", "Pièces"], ["support", "Support"]].map(([k, l]) => <button key={k} className="tab" data-on={tab === k} onClick={() => setTab(k)} data-testid={`admin-tab-${k}`}>{l}</button>)}
       </div>
 
       {tab === "support" && <SupportInbox />}\n\n      {tab === "collections" && (
